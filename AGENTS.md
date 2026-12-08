@@ -29,3 +29,13 @@ Keep code Python 2 compatible — the runtime is ROS Kinetic's rospy. Do not "mo
 - `patrola.launch` runs `mount` with `respawn="true"`, so roslaunch restarts it after it exits.
 - Start-up calibration runs only on the first start after roscore comes up: the node then sets the ROS param `/mount/calibrated` and later starts skip it (axis positions come from `config/mount.json`). `mount --no-calibration` skips it too.
 - `src/scripts/restart_mount.sh` restarts the node without calibration; `--calibrate` deletes the param first so the calibration runs.
+
+## Motor position readback is corrupted (L6470 via I2C-SPI bridge)
+- Every byte read back from the stepper drivers loses its top bit (read value = byte & 0x7F), and `axis.getPosition()` then shifts the two low bytes left by one. So `status['POSITION']` = 2 x (ABS_POS with bits 7 and 15 cleared) and `POSITION_SW` is not a usable percentage: range centre reads as "100 %", iris at max reads as "198 %", and the value wraps at 32768 steps.
+- Writes are fine: `GoTo`, `setPosition`, `ResetPos` use real driver steps. Never write a value read from `POSITION` back with `setPosition`.
+- Nodes therefore reconstruct the real position themselves and publish that as a percentage of the configured range:
+  - `mount`: `dec_position_update()` (tracks the lost bit 15 by wrap detection, stored as `dec.reg` in `config/mount.json`). RA is an endless axis and is not tracked.
+  - `telescope_ctrl`: `true_position()` (bit 7 is ambiguous by 128 steps; resolved from the last `GoTo` target when the motor has stopped there).
+- Status flags in the high bit of each status byte (`SCK_MOD`, `NOTPERF_CMD`) always read as false for the same reason.
+- The `axis.axis` constructor resets the driver (`Setup(ResetDevice=True)`), which zeroes ABS_POS and sets 1/16 microstepping; `mount` uses the `AxisKeep` subclass to avoid that on a restart without calibration.
+- Root cause is not fixed (likely SPI mode/timing of the bridge); changing the bridge SPI config would affect all motor communication, so test on hardware before touching it.

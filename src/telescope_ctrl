@@ -52,6 +52,14 @@ class TelescopePatrolaCtrl(AromNode):
         self.iris_zmena = False
         self.operation = []
 
+        # Skutecna poloha motoru v krocich radice. Cteni polohy z radice ztraci nejvyssi bit
+        # kazdeho bajtu a knihovna axis ho nasobi dvema (POSITION = 2x poloha bez bitu 7),
+        # proto se poloha dopocitava: viz true_position().
+        self.focus_pos = 0
+        self.iris_pos = 0
+        self.focus_target = None   # cil posledniho GoTo, None = motor byl uvolnen rucne
+        self.iris_target = None
+
         self.set_feature('external',  {'feature': __file__+'.feature.hbs', 'id': 'motor_focus', 'name': 'Motor Ostreni', 'node_name': node_name, 'toppic': node_name+'/motor_focus', 'iris_range': self.conf['iris']['range'], 'focus_range': self.conf['focus']['range']})
         self.set_feature('hbstep_status__0',  {'id': 'motor_focus', 'name': 'Motor Ostreni', 'node_name': node_name, 'toppic': node_name+'/motor_focus'})
         self.set_feature('hbstep_status__1',  {'id': 'motor_clona', 'name': 'Motor Clona', 'node_name': node_name, 'toppic': node_name+'/motor_clona'})
@@ -201,23 +209,22 @@ class TelescopePatrolaCtrl(AromNode):
                     #print self.motor_a_status
                     self.pub_motor_a.publish(json.dumps(self.motor_a_status, ensure_ascii=False))
                     self.pub_motor_b.publish(json.dumps(self.motor_b_status, ensure_ascii=False))
-                    self.pub_ostreni_pos.publish(str(self.motor_a_status['POSITION_SW']))
-                    self.pub_iris_pos.publish(str(self.motor_b_status['POSITION_SW']))
+                    self.focus_pos = self.true_position(self.motor_a_status, self.focus_pos, self.focus_target)
+                    self.iris_pos = self.true_position(self.motor_b_status, self.iris_pos, self.iris_target)
+                    self.publish_positions()
                 #if (self.motor_a_status['POSITION'] != self.ostreni_request):
                 if (self.ostreni_zmena):
                     rospy.loginfo("Motor FOCUS reapir position %s na %s" %(self.motor_a_status['POSITION_CLC'],  self.ostreni_request))
                     self.motor_a.GoTo(self.ostreni_request)
+                    self.focus_target = self.ostreni_request
                     self.ostreni_zmena = False
-                    #self.pub_ostreni_pos.publish(str(self.ostreni_request))
-                    self.pub_ostreni_pos.publish(str(self.motor_a_status['POSITION_SW']))
 
                 #if (self.motor_b_status['POSITION'] != self.iris_request):
                 if (self.iris_zmena):
                     rospy.loginfo("Motor IRIS reapir position %s na %s" %(self.motor_b_status['POSITION_CLC'],  self.iris_request))
                     self.motor_b.GoTo(self.iris_request)
+                    self.iris_target = self.iris_request
                     self.iris_zmena = False
-                    #self.pub_iris_pos.publish(str(self.iris_request))
-                    self.pub_iris_pos.publish(str(self.motor_b_status['POSITION_SW']))
 
 
                 if len(self.operation)>0:
@@ -226,22 +233,28 @@ class TelescopePatrolaCtrl(AromNode):
 
                     if req == nn+'_focusM1':
                         self.motor_a.GoTo(self.conf['focus']['min'])
+                        self.focus_target = self.conf['focus']['min']
 
                     elif req == nn+'_focusP1':
                         self.motor_a.GoTo(self.conf['focus']['max'])
+                        self.focus_target = self.conf['focus']['max']
 
                     elif req == nn+'_focusM0' or req == nn+'_focusP0':
                         self.motor_a.Float()
+                        self.focus_target = None
 
 
                     elif req == nn+'_irisM1':
                         self.motor_b.GoTo(self.conf['iris']['min'])
+                        self.iris_target = self.conf['iris']['min']
 
                     elif req == nn+'_irisP1':
                         self.motor_b.GoTo(self.conf['iris']['max'])
+                        self.iris_target = self.conf['iris']['max']
 
                     elif req == nn+'_irisM0' or req == nn+'_irisP0':
                         self.motor_b.Float()
+                        self.iris_target = None
                 
             except Exception, e:
                 print "err1>", repr(e)
@@ -249,6 +262,29 @@ class TelescopePatrolaCtrl(AromNode):
 
         self.motor_a.Float()
         self.motor_b.Float()
+
+    def true_position(self, status, last, target):
+        """Skutecna poloha motoru v krocich radice z prectene (poskozene) hodnoty POSITION.
+        Ze cteni jsou spolehlive bity 0-6 a 8-14, bit 7 chybi, takze pripadaji v uvahu dve
+        polohy lisici se o 128 kroku. Kdyz motor stoji v cili posledniho GoTo, vezme se cil;
+        jinak ta z obou moznosti, ktera je bliz predchozi poloze (chyba nejvys 128 kroku)."""
+        low = (int(status['POSITION']) & 0xffff)/2
+        if low > 30000: low -= 32768      # mirne zaporna poloha (pod nulou u koncaku)
+        cands = (low, low + 128)
+        # SPEED neni spolehlive (u clony se cte nenulove i v klidu), pohyb urcuje MOT_STATUS/BUSY
+        moving = status['MOT_STATUS'] != 0 or status['BUSY']
+        if target is not None and not moving:
+            best = min(cands, key=lambda c: abs(c - target))
+            if abs(best - target) <= 2:
+                return target
+        return min(cands, key=lambda c: abs(c - last))
+
+    def percent(self, pos, axis_conf):
+        return (pos - axis_conf['min'])*100.0/(axis_conf['max'] - axis_conf['min'])
+
+    def publish_positions(self):
+        self.pub_ostreni_pos.publish(str(self.percent(self.focus_pos, self.conf['focus'])))
+        self.pub_iris_pos.publish(str(self.percent(self.iris_pos, self.conf['iris'])))
 
     def ostreni_set(self, data):
         print("ostreni", data)
@@ -287,6 +323,7 @@ class TelescopePatrolaCtrl(AromNode):
         if data.data == 'poweroff':
             try:
                 self.motor_b.GoTo(self.conf['iris']['min'])
+                self.iris_target = self.conf['iris']['min']
             except:
                 print("nejde zavrit clonu")
 
