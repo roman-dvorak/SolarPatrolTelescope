@@ -1,6 +1,6 @@
 <div class="col-xs-12 col-sm-12 col-md-12 col-lg-12 col-xl-12">
 <div class="card">
-    <div class="card-header primary-color white-text">Mount control</div>
+    <div class="card-header primary-color white-text">Ovládání montáže</div>
     <div class="card-block" style="padding:0pt;">
 <div class="row" style="margin:0pt;" >
   <div class="col-xs-12 col-sm-12 col-md-12 col-lg-6 col-xl-6" style="display: none;">
@@ -81,7 +81,7 @@
 
 <br>
 <form>
-  <label for="" style="margin:0pt;">RA, DEC axis control</label>
+  <label for="" style="margin:0pt;">Ruční posuv RA / DEC</label>
   <div class="form-group" style="margin-bottom:0.6em;">
     <div style="display: flex; align-items: flex-start; justify-content: center;">
 
@@ -122,28 +122,28 @@
       </div>
 
       <div style="margin-left: 24px; display: flex; flex-direction: column;">
-        <button onmousedown="sendKey('speed_31')" class="btn btn-secondary" type="button" id="btn_spd3" style="margin-bottom: 4px;">Speed 3</button>
-        <button onmousedown="sendKey('speed_21')" class="btn btn-secondary" type="button" id="btn_spd2" style="margin-bottom: 4px;">Speed 2</button>
-        <button onmousedown="sendKey('speed_11')" class="btn btn-secondary" type="button" id="btn_spd1">Speed 1</button>
+        <button onmousedown="sendKey('speed_31')" class="btn btn-secondary" type="button" id="btn_spd3" style="margin-bottom: 4px;" title="Nejrychlejší ruční posuv">Rychlost 3</button>
+        <button onmousedown="sendKey('speed_21')" class="btn btn-secondary" type="button" id="btn_spd2" style="margin-bottom: 4px;">Rychlost 2</button>
+        <button onmousedown="sendKey('speed_11')" class="btn btn-secondary" type="button" id="btn_spd1" title="Nejpomalejší ruční posuv">Rychlost 1</button>
       </div>
 
     </div>
   </div>
 
-    <label for="" style="margin:0pt;">Time axis control</label>
+    <label for="" style="margin:0pt;">Hodinový stroj a kalibrace</label>
     <div class="form-group" style="margin-bottom:0.3em;">
       <div class="btn-group" role="group" style="padding: 0.1em 0.2em; margin-left: auto; margin-right: auto;">
             <!-- <button class="btn btn-secondary btn_time" onmousedown="sendKey('tracking_')" id="btn_time-2" type="button" style="padding: 0.2em 0.3em;">-2</button>
             <button class="btn btn-secondary btn_time" onmousedown="sendKey('tracking_')" id="btn_time-1" type="button" style="padding: 0.2em 0.3em;">-1</button> -->
-            <button class="btn btn-secondary btn_time" onmousedown="sendKey('tracking_toggle0')" id="btn_time0" type="button" style="padding: 0.2em 0.3em;">Time ON/OFF</button>
-            <button class="btn btn-secondary" onmousedown="sendKey('mount_init1')" id="btn_init" type="button" style="padding: 0.2em 0.3em;">Calibrate mount</button>
+            <button class="btn btn-secondary btn_time" onmousedown="sendKey('tracking_toggle0')" id="btn_time0" type="button" style="padding: 0.2em 0.6em;" title="Zapne nebo vypne sledování. Zelená = běží, červená = vypnuto. Pod limitem výšky Slunce zapnout nejde.">Hodinový stroj ZAP/VYP</button>
+            <button class="btn btn-secondary" onclick="if (confirm('Spustit kalibraci montáže? Osa DEC přejede na koncový spínač a vrátí se do středu.')) { sendKey('mount_init1'); }" id="btn_init" type="button" style="padding: 0.2em 0.6em;" title="Osa DEC přejede na koncový spínač a vrátí se do středu rozsahu. RA se nehýbe.">Kalibrace montáže</button>
             <!-- <button class="btn btn-secondary btn_time" onmousedown="sendKey('tracking_')" id="btn_time1" type="button" style="padding: 0.2em 0.3em;">+1</button>
             <button class="btn btn-secondary btn_time" onmousedown="sendKey('tracking_')" id="btn_time2" type="button" style="padding: 0.2em 0.3em;">+2</button> -->
       </div>
     </div>
 
 
-      <label for="" style="margin:0pt;">Speed select</label>
+      <label for="" style="margin:0pt;">Rychlost sledování</label>
       <div class="form-group" style="margin-bottom:0.3em;">
         <div class="btn-group" role="group" style="padding: 0.1em 0.2em; margin-left: auto; margin-right: auto;">
               <!-- <button class="btn btn-secondary btn_time" onmousedown="sendKey('tracking_')" id="btn_time-2" type="button" style="padding: 0.2em 0.3em;">-2</button>
@@ -154,26 +154,26 @@
               <button class="btn btn-secondary btn_time" onmousedown="sendKey('tracking_')" id="btn_time2" type="button" style="padding: 0.2em 0.3em;">+2</button> -->
         </div>
         <!-- Button trigger modal -->
-        <button type="button" class="btn btn-secondary btn-sm" data-toggle="modal" data-target="#exampleModal">Nastaveni rychlosti</button>
+        <button type="button" class="btn btn-secondary btn-sm" data-toggle="modal" data-target="#exampleModal">Nastavení rychlosti</button>
       </div>
 
-  <label for="" style="margin:0pt;">Dome movements</label>
+  <label for="" style="margin:0pt;">Ruční otáčení kopule</label>
   <div class="form-group" style="margin-bottom:0.3em;">
     <div class="btn-group" role="group" style="padding: 0.1em 0.2em; margin-left: auto; margin-right: auto;">
-          <button class="btn btn-secondary" onmousedown="sendKey('dome_a1')" onmouseup="sendKey('dome_a0')" type="button" style="padding: 0.2em 2em;"> << </button>
-          <button class="btn btn-secondary" onmousedown="sendKey('dome_b1')" onmouseup="sendKey('dome_b0')" type="button" style="padding: 0.2em 2em;"> >> </button>
+          <button class="btn btn-secondary" onmousedown="sendKey('dome_a1')" onmouseup="sendKey('dome_a0')" type="button" style="padding: 0.2em 2em;" title="Kopule se otáčí, dokud tlačítko držíte"> &lt;&lt; </button>
+          <button class="btn btn-secondary" onmousedown="sendKey('dome_b1')" onmouseup="sendKey('dome_b0')" type="button" style="padding: 0.2em 2em;" title="Kopule se otáčí, dokud tlačítko držíte"> &gt;&gt; </button>
     </div>
   </div>
 </form>
 <form class="form-inline" role="form">
 
-  <label for="" style="margin:0pt;">Auto dome ctrl (period, duration)</label>
+  <label for="" style="margin:0pt; display: block; width: 100%;">Automatické otáčení kopule</label>
   <div class="form-group" style="margin-bottom:0.3em;">
-      <div class="btn-group" role="group" style="padding: 0.1em 0.2em; margin-left: auto; margin-right: auto;">
-          <button class="btn btn-secondary" onmousedown="sendKey('dome_toggle0')" id="btn_dome_mode" type="button" style="padding: 0.2em 0.3em;">DOME</button>
-          <input class="form-control" type="number" name="period" id="period" style="padding: 0.2em 0.3em; width: 5em;">
-          <input class="form-control" type="number" name="duration" id="duration" style="padding: 0.2em 0.3em; width: 5em;">
-          <button class="btn btn-secondary" onmousedown="update_dome_movement()" id="btn_time0" type="button" style="padding: 0.2em 0.3em;">update</button>
+      <div style="display: flex; align-items: center; padding: 0.1em 0.2em;">
+          <button class="btn btn-secondary" onmousedown="sendKey('dome_toggle0')" id="btn_dome_mode" type="button" style="padding: 0.2em 0.6em;" title="Zelená = zapnuto, červená = vypnuto. Pod limitem výšky Slunce zapnout nejde.">Automatika ZAP/VYP</button>
+          <input class="form-control" type="number" name="period" id="period" style="padding: 0.2em 0.3em; width: 5.5em; margin-left: 0.6em;" title="Perioda: jak často se kopule pootočí [s]" placeholder="perioda"><span style="margin: 0 0.6em 0 0.2em; color: #666;">s</span>
+          <input class="form-control" type="number" name="duration" id="duration" style="padding: 0.2em 0.3em; width: 5.5em;" title="Délka jednoho pootočení [s]" placeholder="délka"><span style="margin: 0 0.6em 0 0.2em; color: #666;">s</span>
+          <button class="btn btn-secondary" onmousedown="update_dome_movement()" type="button" style="padding: 0.2em 0.6em;" title="Uloží periodu a délku pootočení [s]">Uložit</button>
       </div>
   </div>
 
@@ -192,9 +192,9 @@
   <div id="sun_info" style="font-size: 85%; color: #666;"></div>
   <form class="form-inline" role="form" onsubmit="SendSunMinAlt(); return false;">
     <label for="sun_min_alt" style="margin:0pt;">Minimální výška Slunce [&deg;]</label>
-    <div class="btn-group" role="group" style="padding: 0.1em 0.2em;">
-      <input class="form-control" type="number" min="-90" max="90" step="0.1" id="sun_min_alt" style="padding: 0.2em 0.3em; width: 6em;">
-      <button class="btn btn-secondary" onclick="SendSunMinAlt()" type="button" style="padding: 0.2em 0.3em;">update</button>
+    <div style="display: flex; align-items: center; padding: 0.1em 0.2em;">
+      <input class="form-control" type="number" min="-90" max="90" step="0.1" id="sun_min_alt" style="padding: 0.2em 0.3em; width: 6em; margin-right: 0.4em;">
+      <button class="btn btn-secondary" onclick="SendSunMinAlt()" type="button" style="padding: 0.2em 0.6em;">Uložit</button>
     </div>
   </form>
   <div style="font-size: 85%; color: #666;">Když je Slunce pod touto výškou, vypne se hodinový stroj a automatické otáčení kopule a nejdou znovu zapnout. Hodnota -90 hlídání vypne.</div>
@@ -221,7 +221,7 @@
         </button>
       </div>
       <p>
-        Pro změnu rychlosti hodinového stroje slouží tyto dvě pole. Aktuální rychlost vyčtete při spuštěném hodinovém stroji při rozbalení záložky 'Motor time', kde je parametr "SPEED". Tato hodnota odpovídá okamžité rychlosti. Pro změnu Slunečního pohybu změňte hodnotu prvního pole a stiskněte tlačítko uložit. Po uložení je nutné vypnout a zapnou hodinový stroj pomocí tlačítka.
+        Pro změnu rychlosti hodinového stroje slouží tyto dvě pole. Aktuální rychlost vyčtete při spuštěném hodinovém stroji v kartě motoru hodinového stroje, v řádku „Rychlost“ (v surových datech parametr "SPEED"). Tato hodnota odpovídá okamžité rychlosti. Pro změnu Slunečního pohybu změňte hodnotu prvního pole a stiskněte tlačítko uložit. Po uložení je nutné vypnout a zapnou hodinový stroj pomocí tlačítka.
       </p>
       <div class="modal-body">
             <div class="input-group mb-3">
@@ -379,8 +379,8 @@ var dome_status = new ROSLIB.Topic({
 
 dome_status.subscribe(function(msg){
     console.log(msg.data.split(';'));
-    $("#period").val(msg.data.split(';')[0]);
-    $("#duration").val(msg.data.split(';')[1]);
+    $("#period").val(parseFloat(msg.data.split(';')[0]));
+    $("#duration").val(parseFloat(msg.data.split(';')[1]));
 });
 
 

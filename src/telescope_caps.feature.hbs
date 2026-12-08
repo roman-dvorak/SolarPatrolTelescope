@@ -6,16 +6,17 @@
 
 <div class="col-xs-12 col-sm-12 col-md-6 col-lg-6 col-xl-6">
 <div class="card">
-    <div class="card-header primary-color white-text">Klapky dalekohledů</div>
+    <div class="card-header primary-color white-text">Krytky objektivů</div>
     <div class="card-block"> 
+    <p style="font-size: 85%; color: #666;">Kliknutím se krytka otevře nebo zavře. Zelená = zavřeno, oranžová = otevřeno.</p>
 
-    <div class="row">
+    <div class="row" style="margin: 0;">
 
         {% for x in FeatureParams['data'] %}            
             {% if x in ['0', '1', '2', "3", "4"] %}
                 {% set klapka = FeatureParams['data'][x]%}
 
-                <input type="button" class="form-control btn-default mb-1" id="tlacitko_{{x}}" klapka_id="{{int(x)}}" name="{{klapka['name']}}" value="{{klapka['name']}}">
+                <input type="button" class="btn btn-block btn-secondary mb-1" style="cursor: pointer;" id="tlacitko_{{x}}" klapka_id="{{int(x)}}" name="{{klapka['name']}}" value="{{klapka['name']}}">
 
             {% end %} 
         {% end %}
@@ -43,13 +44,13 @@ function round(num,n){
 
         cap_status_{{x}}.subscribe(function(msg) {
             // console.log(msg);
-            $("#tlacitko_{{x}}").removeClass("btn-success btn-default btn-warning");
+            $("#tlacitko_{{x}}").removeClass("btn-success btn-default btn-secondary btn-warning");
             if(msg.data){
                 $("#tlacitko_{{x}}").addClass("btn-warning");
-                $("#tlacitko_{{x}}").val($("#tlacitko_{{x}}").attr('name')+" - Otevřeno")
+                $("#tlacitko_{{x}}").val($("#tlacitko_{{x}}").attr('name')+" \u2013 otevřeno")
             } else {
                 $("#tlacitko_{{x}}").addClass("btn-success");
-                $("#tlacitko_{{x}}").val($("#tlacitko_{{x}}").attr('name')+" - Zavřeno")
+                $("#tlacitko_{{x}}").val($("#tlacitko_{{x}}").attr('name')+" \u2013 zavřeno")
             }
         });
 

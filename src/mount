@@ -140,9 +140,9 @@ class SolarLab(AromNode):
         self.sub_sysmsg = rospy.Subscriber('/syscmd', std_msgs.msg.String, self.sys_msg)
 
         self.set_feature('external',  {'feature': __file__+'.feature.hbs', 'id': 'mount_position', 'node_name': node_name, 'toppic': node_name+'/status'})
-        self.set_feature('hbstep_status__0',  {'id': 'motor_ra', 'name': 'Motor Rra', 'node_name': node_name, 'toppic': node_name+'/motor_ra'})
-        self.set_feature('hbstep_status__1',  {'id': 'motor_dec', 'name': 'Motor dec', 'node_name': node_name, 'toppic': node_name+'/motor_dec'})
-        self.set_feature('hbstep_status__2',  {'id': 'motor_time', 'name': 'Motor time', 'node_name': node_name, 'toppic': node_name+'/motor_time'})
+        self.set_feature('hbstep_status__0',  {'id': 'motor_ra', 'name': 'Motor RA', 'node_name': node_name, 'toppic': node_name+'/motor_ra'})
+        self.set_feature('hbstep_status__1',  {'id': 'motor_dec', 'name': 'Motor DEC', 'node_name': node_name, 'toppic': node_name+'/motor_dec'})
+        self.set_feature('hbstep_status__2',  {'id': 'motor_time', 'name': 'Hodinovy stroj', 'node_name': node_name, 'toppic': node_name+'/motor_time'})
 
         #rospy.Timer(rospy.Duration(1), self.get_status, oneshot=False)
 
