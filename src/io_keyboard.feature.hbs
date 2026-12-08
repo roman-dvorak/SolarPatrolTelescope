@@ -1,7 +1,10 @@
-<h1> Hello world </h1>
+<h2>Klávesnice</h2>
 
-
-<p id='layer_info'></p>
+<style>
+  /* neaktivni vrstva a klavesy bez funkce jsou zasedle */
+  .kbd-half.kbd-off, .kbd-half.kbd-none { fill: #4d4d4d !important; }
+  text.kbd-off { fill: #8c8c8c !important; }
+</style>
 
 
 <svg
@@ -75,12 +78,10 @@
        x="5.1693635"
        y="-0.34315991"
        ry="9.9541569" />
-    <circle
-       r="1.5119048"
-       cy="21.190773"
-       cx="33.866669"
-       id="led"
-       style="fill:#21d200;fill-opacity:1;stroke:#160000;stroke-width:0.26458332;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1;paint-order:stroke markers fill;filter:url(#filter5758)" />
+    <filter id="led_blur" x="-300%" y="-300%" width="700%" height="700%"><feGaussianBlur stdDeviation="1.8"/></filter>
+    <circle id="led_glow" cx="33.866669" cy="21.190773" r="4.2" fill="#3dff1f" filter="url(#led_blur)" style="display:none"/>
+    <circle id="led_glow2" cx="33.866669" cy="21.190773" r="2.4" fill="#7dff66" filter="url(#led_blur)" style="display:none"/>
+    <circle id="led" cx="33.866669" cy="21.190773" r="1.5119048" style="fill:#256a1a;stroke:#3f8f31;stroke-width:0.3"/>
     <g
        id="btn_background">
       <rect
@@ -653,6 +654,73 @@
     </g>
   </g>
   <g
+     id="layer_keys"
+     style="display:inline">
+    <rect class="kbd-half layer1_half kbd-none" x="28.14" y="122.81" width="14.73" height="14.73" ry="1.0" fill="#8fd3c8"/>
+    <path class="kbd-half layer0_half kbd-none" d="M28.14 130.18 V123.81 Q28.14 122.81 29.14 122.81 H41.88 Q42.88 122.81 42.88 123.81 V130.18 Z" fill="#1b2333"/>
+    <rect class="kbd-half layer1_half" x="65.66" y="48.20" width="14.73" height="14.73" ry="1.0" fill="#8fd3c8"/>
+    <path class="kbd-half layer0_half" d="M65.66 55.57 V49.20 Q65.66 48.20 66.66 48.20 H79.40 Q80.40 48.20 80.40 49.20 V55.57 Z" fill="#1b2333"/>
+    <text class="layer0_label" x="73.03" y="52.68" text-anchor="middle" style="font-size:2.3px;line-height:1;font-family:sans-serif;fill:#ffffff;stroke:none">Kalibrace</text>
+    <text class="layer1_label" x="73.03" y="60.05" text-anchor="middle" style="font-size:2.3px;line-height:1;font-family:sans-serif;fill:#10302c;stroke:none">Rychlost 1</text>
+    <rect x="28.14" y="28.66" width="14.74" height="11.53" ry="1.0" fill="#dcebf5"/>
+    <rect class="kbd-half layer1_half kbd-none" x="46.90" y="48.50" width="14.73" height="14.73" ry="1.0" fill="#8fd3c8"/>
+    <path class="kbd-half layer0_half" d="M46.90 55.86 V49.50 Q46.90 48.50 47.90 48.50 H60.64 Q61.64 48.50 61.64 49.50 V55.86 Z" fill="#1b2333"/>
+    <text class="layer0_label" x="54.27" y="52.98" text-anchor="middle" style="font-size:2.3px;line-height:1;font-family:sans-serif;fill:#ffffff;stroke:none">Krytka 1</text>
+    <rect class="kbd-half layer1_half" x="9.39" y="48.24" width="14.73" height="14.73" ry="1.0" fill="#8fd3c8"/>
+    <path class="kbd-half layer0_half" d="M9.39 55.61 V49.24 Q9.39 48.24 10.39 48.24 H23.12 Q24.12 48.24 24.12 49.24 V55.61 Z" fill="#1b2333"/>
+    <text class="layer0_label" x="16.75" y="52.72" text-anchor="middle" style="font-size:2.3px;line-height:1;font-family:sans-serif;fill:#ffffff;stroke:none">Ha: Clona +</text>
+    <text class="layer1_label" x="16.75" y="60.09" text-anchor="middle" style="font-size:2.3px;line-height:1;font-family:sans-serif;fill:#10302c;stroke:none">RA: střed</text>
+    <rect class="kbd-half layer1_half kbd-none" x="9.39" y="66.82" width="14.73" height="14.73" ry="1.0" fill="#8fd3c8"/>
+    <path class="kbd-half layer0_half" d="M9.39 74.18 V67.82 Q9.39 66.82 10.39 66.82 H23.12 Q24.12 66.82 24.12 67.82 V74.18 Z" fill="#1b2333"/>
+    <text class="layer0_label" x="16.75" y="71.30" text-anchor="middle" style="font-size:2.3px;line-height:1;font-family:sans-serif;fill:#ffffff;stroke:none">Ha: Clona −</text>
+    <rect class="kbd-half layer1_half" x="28.14" y="67.07" width="14.73" height="14.73" ry="1.0" fill="#8fd3c8"/>
+    <path class="kbd-half layer0_half" d="M28.14 74.44 V68.07 Q28.14 67.07 29.14 67.07 H41.88 Q42.88 67.07 42.88 68.07 V74.44 Z" fill="#1b2333"/>
+    <text class="layer0_label" x="35.51" y="71.56" text-anchor="middle" style="font-size:2.3px;line-height:1;font-family:sans-serif;fill:#ffffff;stroke:none">Wl: Clona −</text>
+    <text class="layer1_label" x="35.51" y="78.93" text-anchor="middle" style="font-size:2.3px;line-height:1;font-family:sans-serif;fill:#10302c;stroke:none">DEC +</text>
+    <rect class="kbd-half layer1_half kbd-none" x="46.90" y="67.07" width="14.73" height="14.73" ry="1.0" fill="#8fd3c8"/>
+    <path class="kbd-half layer0_half" d="M46.90 74.44 V68.07 Q46.90 67.07 47.90 67.07 H60.64 Q61.64 67.07 61.64 68.07 V74.44 Z" fill="#1b2333"/>
+    <text class="layer0_label" x="54.27" y="71.56" text-anchor="middle" style="font-size:2.3px;line-height:1;font-family:sans-serif;fill:#ffffff;stroke:none">Krytka 2</text>
+    <rect class="kbd-half layer1_half" x="65.66" y="66.78" width="14.73" height="14.73" ry="1.0" fill="#8fd3c8"/>
+    <path class="kbd-half layer0_half" d="M65.66 74.15 V67.78 Q65.66 66.78 66.66 66.78 H79.40 Q80.40 66.78 80.40 67.78 V74.15 Z" fill="#1b2333"/>
+    <text class="layer0_label" x="73.03" y="71.26" text-anchor="middle" style="font-size:2.3px;line-height:1;font-family:sans-serif;fill:#ffffff;stroke:none">As střed</text>
+    <text class="layer1_label" x="73.03" y="78.63" text-anchor="middle" style="font-size:2.3px;line-height:1;font-family:sans-serif;fill:#10302c;stroke:none">Rychlost 2</text>
+    <rect class="kbd-half layer1_half" x="9.39" y="85.39" width="14.73" height="14.73" ry="1.0" fill="#8fd3c8"/>
+    <path class="kbd-half layer0_half" d="M9.39 92.76 V86.39 Q9.39 85.39 10.39 85.39 H23.12 Q24.12 85.39 24.12 86.39 V92.76 Z" fill="#1b2333"/>
+    <text class="layer0_label" x="16.75" y="89.88" text-anchor="middle" style="font-size:2.3px;line-height:1;font-family:sans-serif;fill:#ffffff;stroke:none">Ha: Focus +</text>
+    <text class="layer1_label" x="16.75" y="97.25" text-anchor="middle" style="font-size:2.3px;line-height:1;font-family:sans-serif;fill:#10302c;stroke:none">RA −</text>
+    <rect class="kbd-half layer1_half kbd-none" x="28.14" y="85.65" width="14.73" height="14.73" ry="1.0" fill="#8fd3c8"/>
+    <path class="kbd-half layer0_half" d="M28.14 93.02 V86.65 Q28.14 85.65 29.14 85.65 H41.88 Q42.88 85.65 42.88 86.65 V93.02 Z" fill="#1b2333"/>
+    <text class="layer0_label" x="35.51" y="90.14" text-anchor="middle" style="font-size:2.3px;line-height:1;font-family:sans-serif;fill:#ffffff;stroke:none">Wl: Focus +</text>
+    <rect class="kbd-half layer1_half" x="46.90" y="85.65" width="14.73" height="14.73" ry="1.0" fill="#8fd3c8"/>
+    <path class="kbd-half layer0_half kbd-none" d="M46.90 93.02 V86.65 Q46.90 85.65 47.90 85.65 H60.64 Q61.64 85.65 61.64 86.65 V93.02 Z" fill="#1b2333"/>
+    <text class="layer1_label" x="54.27" y="97.50" text-anchor="middle" style="font-size:2.3px;line-height:1;font-family:sans-serif;fill:#10302c;stroke:none">RA +</text>
+    <rect class="kbd-half layer1_half" x="65.66" y="85.36" width="14.73" height="14.73" ry="1.0" fill="#8fd3c8"/>
+    <path class="kbd-half layer0_half kbd-none" d="M65.66 92.72 V86.36 Q65.66 85.36 66.66 85.36 H79.40 Q80.40 85.36 80.40 86.36 V92.72 Z" fill="#1b2333"/>
+    <text class="layer1_label" x="73.03" y="97.21" text-anchor="middle" style="font-size:2.3px;line-height:1;font-family:sans-serif;fill:#10302c;stroke:none">Rychlost 3</text>
+    <rect class="kbd-half layer1_half kbd-none" x="9.39" y="103.97" width="14.73" height="14.73" ry="1.0" fill="#8fd3c8"/>
+    <path class="kbd-half layer0_half" d="M9.39 111.34 V104.97 Q9.39 103.97 10.39 103.97 H23.12 Q24.12 103.97 24.12 104.97 V111.34 Z" fill="#1b2333"/>
+    <text class="layer0_label" x="16.75" y="108.46" text-anchor="middle" style="font-size:2.3px;line-height:1;font-family:sans-serif;fill:#ffffff;stroke:none">Ha: Focus −</text>
+    <rect class="kbd-half layer1_half" x="28.14" y="104.23" width="14.73" height="14.73" ry="1.0" fill="#8fd3c8"/>
+    <path class="kbd-half layer0_half" d="M28.14 111.60 V105.23 Q28.14 104.23 29.14 104.23 H41.88 Q42.88 104.23 42.88 105.23 V111.60 Z" fill="#1b2333"/>
+    <text class="layer0_label" x="35.51" y="108.71" text-anchor="middle" style="font-size:2.3px;line-height:1;font-family:sans-serif;fill:#ffffff;stroke:none">Wl: Focus −</text>
+    <text class="layer1_label" x="35.51" y="116.08" text-anchor="middle" style="font-size:2.3px;line-height:1;font-family:sans-serif;fill:#10302c;stroke:none">DEC −</text>
+    <rect class="kbd-half layer1_half kbd-none" x="46.90" y="104.23" width="14.73" height="14.73" ry="1.0" fill="#8fd3c8"/>
+    <path class="kbd-half layer0_half kbd-none" d="M46.90 111.60 V105.23 Q46.90 104.23 47.90 104.23 H60.64 Q61.64 104.23 61.64 105.23 V111.60 Z" fill="#1b2333"/>
+    <rect class="kbd-half layer1_half kbd-none" x="9.39" y="122.55" width="14.73" height="14.73" ry="1.0" fill="#8fd3c8"/>
+    <path class="kbd-half layer0_half kbd-none" d="M9.39 129.92 V123.55 Q9.39 122.55 10.39 122.55 H23.12 Q24.12 122.55 24.12 123.55 V129.92 Z" fill="#1b2333"/>
+    <rect class="kbd-half layer1_half kbd-none" x="46.90" y="122.81" width="14.73" height="14.73" ry="1.0" fill="#8fd3c8"/>
+    <path class="kbd-half layer0_half kbd-none" d="M46.90 130.18 V123.81 Q46.90 122.81 47.90 122.81 H60.64 Q61.64 122.81 61.64 123.81 V130.18 Z" fill="#1b2333"/>
+    <rect class="kbd-half layer1_half kbd-none" x="65.69" y="104.23" width="14.68" height="33.31" ry="1.0" fill="#8fd3c8"/>
+    <path class="kbd-half layer0_half kbd-none" d="M65.69 120.89 V105.23 Q65.69 104.23 66.69 104.23 H79.37 Q80.37 104.23 80.37 105.23 V120.89 Z" fill="#1b2333"/>
+    <rect class="kbd-half layer1_half" x="28.14" y="48.50" width="14.73" height="14.73" ry="1.0" fill="#8fd3c8"/>
+    <path class="kbd-half layer0_half" d="M28.14 55.86 V49.50 Q28.14 48.50 29.14 48.50 H41.88 Q42.88 48.50 42.88 49.50 V55.86 Z" fill="#1b2333"/>
+    <text class="layer0_label" x="35.51" y="52.98" text-anchor="middle" style="font-size:2.3px;line-height:1;font-family:sans-serif;fill:#ffffff;stroke:none">Wl: Clona +</text>
+    <text class="layer1_label" x="35.51" y="60.35" text-anchor="middle" style="font-size:2.3px;line-height:1;font-family:sans-serif;fill:#10302c;stroke:none">DEC: střed</text>
+    <rect x="65.67" y="28.43" width="14.74" height="11.53" ry="1.0" fill="#dcebf5"/>
+    <rect x="46.90" y="28.66" width="14.74" height="11.53" ry="1.0" fill="#dcebf5"/>
+    <rect x="9.37" y="28.46" width="14.74" height="11.53" ry="1.0" fill="#dcebf5"/>
+  </g>
+  <g
      inkscape:groupmode="layer"
      id="layer_stable"
      inkscape:label="layer_stable"
@@ -710,284 +778,12 @@
          x="16.770489"
          y="33.46376"
          style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:2.82222223px;line-height:1;font-family:Ubuntu;-inkscape-font-specification:Ubuntu;text-align:center;text-anchor:middle;stroke-width:0.26458332"
-         id="tspan6005-8">TOGGLE</tspan><tspan
+         id="tspan6005-8">Změna</tspan><tspan
          id="tspan6747"
          sodipodi:role="line"
          x="16.770489"
          y="36.991539"
-         style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:2.82222223px;line-height:1;font-family:Ubuntu;-inkscape-font-specification:Ubuntu;text-align:center;text-anchor:middle;stroke-width:0.26458332">LAYER</tspan></text>
-  </g>
-  <g
-     inkscape:groupmode="layer"
-     id="layer0"
-     inkscape:label="layer0"
-     style="display:inline"
-     class="layer">
-    <g
-       transform="translate(-3.2905806,2.1185039)"
-       id="g6468"
-       style="display:inline;opacity:1">
-      <text
-         id="text5999-1"
-         y="51.352268"
-         x="19.418076"
-         style="font-style:normal;font-weight:normal;font-size:3.52777767px;line-height:1;font-family:sans-serif;text-align:center;letter-spacing:0px;word-spacing:0px;text-anchor:middle;fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.26458332"
-         xml:space="preserve"><tspan
-           id="tspan6063"
-           style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:2.82222223px;line-height:1;font-family:Ubuntu;-inkscape-font-specification:Ubuntu;text-align:center;text-anchor:middle;stroke-width:0.26458332"
-           y="51.352268"
-           x="19.418076"
-           sodipodi:role="line">A: Zavřít</tspan></text>
-      <text
-         id="text5999-1-9"
-         y="69.871902"
-         x="20.101582"
-         style="font-style:normal;font-weight:normal;font-size:3.52777767px;line-height:1;font-family:sans-serif;text-align:center;letter-spacing:0px;word-spacing:0px;text-anchor:middle;fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.26458332"
-         xml:space="preserve"><tspan
-           id="tspan6063-3"
-           style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:2.82222223px;line-height:1;font-family:Ubuntu;-inkscape-font-specification:Ubuntu;text-align:center;text-anchor:middle;stroke-width:0.26458332"
-           y="69.871902"
-           x="20.101582"
-           sodipodi:role="line">A: Clona -</tspan></text>
-      <text
-         id="text5999-1-9-9"
-         y="88.391533"
-         x="20.476408"
-         style="font-style:normal;font-weight:normal;font-size:3.52777767px;line-height:1;font-family:sans-serif;text-align:center;letter-spacing:0px;word-spacing:0px;text-anchor:middle;fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.26458332"
-         xml:space="preserve"><tspan
-           id="tspan6063-3-0"
-           style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:2.82222223px;line-height:1;font-family:Ubuntu;-inkscape-font-specification:Ubuntu;text-align:center;text-anchor:middle;stroke-width:0.26458332"
-           y="88.391533"
-           x="20.476408"
-           sodipodi:role="line">A: Clona +</tspan></text>
-      <text
-         id="text5999-1-9-8"
-         y="106.91116"
-         x="20.129143"
-         style="font-style:normal;font-weight:normal;font-size:3.52777767px;line-height:1;font-family:sans-serif;text-align:center;letter-spacing:0px;word-spacing:0px;text-anchor:middle;fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.26458332"
-         xml:space="preserve"><tspan
-           id="tspan6063-3-8"
-           style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:2.82222223px;line-height:1;font-family:Ubuntu;-inkscape-font-specification:Ubuntu;text-align:center;text-anchor:middle;stroke-width:0.26458332"
-           y="106.91116"
-           x="20.129143"
-           sodipodi:role="line">A: Focus -</tspan></text>
-      <text
-         id="text5999-1-9-8-5"
-         y="125.43079"
-         x="20.503969"
-         style="font-style:normal;font-weight:normal;font-size:3.52777767px;line-height:1;font-family:sans-serif;text-align:center;letter-spacing:0px;word-spacing:0px;text-anchor:middle;fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.26458332"
-         xml:space="preserve"><tspan
-           id="tspan6063-3-8-0"
-           style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:2.82222223px;line-height:1;font-family:Ubuntu;-inkscape-font-specification:Ubuntu;text-align:center;text-anchor:middle;stroke-width:0.26458332"
-           y="125.43079"
-           x="20.503969"
-           sodipodi:role="line">A: Focus +</tspan></text>
-      <text
-         id="text5999-1-8"
-         y="51.352268"
-         x="38.191753"
-         style="font-style:normal;font-weight:normal;font-size:3.52777767px;line-height:1;font-family:sans-serif;text-align:center;letter-spacing:0px;word-spacing:0px;text-anchor:middle;fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.26458332"
-         xml:space="preserve"><tspan
-           id="tspan6063-4"
-           style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:2.82222223px;line-height:1;font-family:Ubuntu;-inkscape-font-specification:Ubuntu;text-align:center;text-anchor:middle;stroke-width:0.26458332"
-           y="51.352268"
-           x="38.191753"
-           sodipodi:role="line">B: Zavřít</tspan></text>
-      <text
-         id="text5999-1-9-81"
-         y="69.871902"
-         x="38.875259"
-         style="font-style:normal;font-weight:normal;font-size:3.52777767px;line-height:1;font-family:sans-serif;text-align:center;letter-spacing:0px;word-spacing:0px;text-anchor:middle;fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.26458332"
-         xml:space="preserve"><tspan
-           id="tspan6063-3-03"
-           style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:2.82222223px;line-height:1;font-family:Ubuntu;-inkscape-font-specification:Ubuntu;text-align:center;text-anchor:middle;stroke-width:0.26458332"
-           y="69.871902"
-           x="38.875259"
-           sodipodi:role="line">B: Clona -</tspan></text>
-      <text
-         id="text5999-1-9-9-0"
-         y="88.391533"
-         x="39.250084"
-         style="font-style:normal;font-weight:normal;font-size:3.52777767px;line-height:1;font-family:sans-serif;text-align:center;letter-spacing:0px;word-spacing:0px;text-anchor:middle;fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.26458332"
-         xml:space="preserve"><tspan
-           id="tspan6063-3-0-4"
-           style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:2.82222223px;line-height:1;font-family:Ubuntu;-inkscape-font-specification:Ubuntu;text-align:center;text-anchor:middle;stroke-width:0.26458332"
-           y="88.391533"
-           x="39.250084"
-           sodipodi:role="line">B: Clona +</tspan></text>
-      <text
-         id="text5999-1-9-8-4"
-         y="106.91116"
-         x="38.902821"
-         style="font-style:normal;font-weight:normal;font-size:3.52777767px;line-height:1;font-family:sans-serif;text-align:center;letter-spacing:0px;word-spacing:0px;text-anchor:middle;fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.26458332"
-         xml:space="preserve"><tspan
-           id="tspan6063-3-8-4"
-           style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:2.82222223px;line-height:1;font-family:Ubuntu;-inkscape-font-specification:Ubuntu;text-align:center;text-anchor:middle;stroke-width:0.26458332"
-           y="106.91116"
-           x="38.902821"
-           sodipodi:role="line">B: Focus -</tspan></text>
-      <text
-         id="text5999-1-9-8-5-4"
-         y="125.43079"
-         x="39.277645"
-         style="font-style:normal;font-weight:normal;font-size:3.52777767px;line-height:1;font-family:sans-serif;text-align:center;letter-spacing:0px;word-spacing:0px;text-anchor:middle;fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.26458332"
-         xml:space="preserve"><tspan
-           id="tspan6063-3-8-0-7"
-           style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:2.82222223px;line-height:1;font-family:Ubuntu;-inkscape-font-specification:Ubuntu;text-align:center;text-anchor:middle;stroke-width:0.26458332"
-           y="125.43079"
-           x="39.277645"
-           sodipodi:role="line">B: Focus +</tspan></text>
-      <text
-         id="text5999-1-3"
-         y="51.352268"
-         x="56.965431"
-         style="font-style:normal;font-weight:normal;font-size:3.52777767px;line-height:1;font-family:sans-serif;text-align:center;letter-spacing:0px;word-spacing:0px;text-anchor:middle;fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.26458332"
-         xml:space="preserve"><tspan
-           id="tspan6063-1"
-           style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:2.82222223px;line-height:1;font-family:Ubuntu;-inkscape-font-specification:Ubuntu;text-align:center;text-anchor:middle;stroke-width:0.26458332"
-           y="51.352268"
-           x="56.965431"
-           sodipodi:role="line">C: Zavřít</tspan></text>
-      <text
-         id="text5999-1-9-7"
-         y="69.871902"
-         x="57.648937"
-         style="font-style:normal;font-weight:normal;font-size:3.52777767px;line-height:1;font-family:sans-serif;text-align:center;letter-spacing:0px;word-spacing:0px;text-anchor:middle;fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.26458332"
-         xml:space="preserve"><tspan
-           id="tspan6063-3-5"
-           style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:2.82222223px;line-height:1;font-family:Ubuntu;-inkscape-font-specification:Ubuntu;text-align:center;text-anchor:middle;stroke-width:0.26458332"
-           y="69.871902"
-           x="57.648937"
-           sodipodi:role="line">C: Clona -</tspan></text>
-      <text
-         id="text5999-1-9-9-9"
-         y="88.391533"
-         x="58.023766"
-         style="font-style:normal;font-weight:normal;font-size:3.52777767px;line-height:1;font-family:sans-serif;text-align:center;letter-spacing:0px;word-spacing:0px;text-anchor:middle;fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.26458332"
-         xml:space="preserve"><tspan
-           id="tspan6063-3-0-6"
-           style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:2.82222223px;line-height:1;font-family:Ubuntu;-inkscape-font-specification:Ubuntu;text-align:center;text-anchor:middle;stroke-width:0.26458332"
-           y="88.391533"
-           x="58.023766"
-           sodipodi:role="line">C: Clona +</tspan></text>
-      <text
-         id="text5999-1-9-8-2"
-         y="106.91116"
-         x="57.676498"
-         style="font-style:normal;font-weight:normal;font-size:3.52777767px;line-height:1;font-family:sans-serif;text-align:center;letter-spacing:0px;word-spacing:0px;text-anchor:middle;fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.26458332"
-         xml:space="preserve"><tspan
-           id="tspan6063-3-8-1"
-           style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:2.82222223px;line-height:1;font-family:Ubuntu;-inkscape-font-specification:Ubuntu;text-align:center;text-anchor:middle;stroke-width:0.26458332"
-           y="106.91116"
-           x="57.676498"
-           sodipodi:role="line">C: Focus -</tspan></text>
-      <text
-         id="text5999-1-9-8-5-7"
-         y="125.43079"
-         x="58.051327"
-         style="font-style:normal;font-weight:normal;font-size:3.52777767px;line-height:1;font-family:sans-serif;text-align:center;letter-spacing:0px;word-spacing:0px;text-anchor:middle;fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.26458332"
-         xml:space="preserve"><tspan
-           id="tspan6063-3-8-0-8"
-           style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:2.82222223px;line-height:1;font-family:Ubuntu;-inkscape-font-specification:Ubuntu;text-align:center;text-anchor:middle;stroke-width:0.26458332"
-           y="125.43079"
-           x="58.051327"
-           sodipodi:role="line">C: Focus +</tspan></text>
-    </g>
-  </g>
-  <g
-     inkscape:groupmode="layer"
-     id="layer1"
-     inkscape:label="layer1"
-     style="display:inline"
-     class="layer">
-    <text
-       xml:space="preserve"
-       style="font-style:normal;font-weight:normal;font-size:3.52777767px;line-height:1;font-family:sans-serif;text-align:center;letter-spacing:0px;word-spacing:0px;text-anchor:middle;fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.26458332"
-       x="16.632576"
-       y="95.595078"
-       id="text5999-1-9-9-8"><tspan
-         sodipodi:role="line"
-         x="16.957792"
-         y="95.595078"
-         style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:2.82222223px;line-height:1;font-family:Ubuntu;-inkscape-font-specification:Ubuntu;text-align:center;text-anchor:middle;fill:#000000;fill-opacity:1;stroke-width:0.26458332"
-         id="tspan6063-3-0-8">RA - </tspan></text>
-    <text
-       xml:space="preserve"
-       style="font-style:normal;font-weight:normal;font-size:3.52777767px;line-height:1;font-family:sans-serif;text-align:center;letter-spacing:0px;word-spacing:0px;text-anchor:middle;fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.26458332"
-       x="54.224651"
-       y="95.595078"
-       id="text5999-1-9-9-8-3"><tspan
-         sodipodi:role="line"
-         x="54.224651"
-         y="95.595078"
-         style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:2.82222223px;line-height:1;font-family:Ubuntu;-inkscape-font-specification:Ubuntu;text-align:center;text-anchor:middle;fill:#000000;fill-opacity:1;stroke-width:0.26458332"
-         id="tspan6063-3-0-8-1">RA +</tspan></text>
-    <text
-       xml:space="preserve"
-       style="font-style:normal;font-weight:normal;font-size:3.52777767px;line-height:1;font-family:sans-serif;text-align:center;letter-spacing:0px;word-spacing:0px;text-anchor:middle;fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.26458332"
-       x="35.466324"
-       y="77.008408"
-       id="text5999-1-9-9-8-8"><tspan
-         sodipodi:role="line"
-         x="35.466324"
-         y="77.008408"
-         style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:2.82222223px;line-height:1;font-family:Ubuntu;-inkscape-font-specification:Ubuntu;text-align:center;text-anchor:middle;fill:#000000;fill-opacity:1;stroke-width:0.26458332"
-         id="tspan6063-3-0-8-9">DEC +</tspan></text>
-    <text
-       xml:space="preserve"
-       style="font-style:normal;font-weight:normal;font-size:3.52777767px;line-height:1;font-family:sans-serif;text-align:center;letter-spacing:0px;word-spacing:0px;text-anchor:middle;fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.26458332"
-       x="35.427341"
-       y="114.16481"
-       id="text5999-1-9-9-8-6"><tspan
-         sodipodi:role="line"
-         x="35.427341"
-         y="114.16481"
-         style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:2.82222223px;line-height:1;font-family:Ubuntu;-inkscape-font-specification:Ubuntu;text-align:center;text-anchor:middle;fill:#000000;fill-opacity:1;stroke-width:0.26458332"
-         id="tspan6063-3-0-8-4">DEC -</tspan></text>
-    <text
-       xml:space="preserve"
-       style="font-style:normal;font-weight:normal;font-size:3.52777767px;line-height:1;font-family:sans-serif;text-align:center;letter-spacing:0px;word-spacing:0px;text-anchor:middle;fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.26458332"
-       x="16.882751"
-       y="58.625275"
-       id="text5999-1-9-9-8-33"><tspan
-         sodipodi:role="line"
-         x="16.882751"
-         y="58.625275"
-         style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:2.82222223px;line-height:1;font-family:Ubuntu;-inkscape-font-specification:Ubuntu;text-align:center;text-anchor:middle;fill:#000000;fill-opacity:1;stroke-width:0.26458332"
-         id="tspan6063-3-0-8-3">RA: cent</tspan></text>
-    <text
-       xml:space="preserve"
-       style="font-style:normal;font-weight:normal;font-size:3.52777767px;line-height:1;font-family:sans-serif;text-align:center;letter-spacing:0px;word-spacing:0px;text-anchor:middle;fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.26458332"
-       x="35.385979"
-       y="58.619629"
-       id="text5999-1-9-9-8-33-8"><tspan
-         sodipodi:role="line"
-         x="35.385979"
-         y="58.619629"
-         style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:2.82222223px;line-height:1;font-family:Ubuntu;-inkscape-font-specification:Ubuntu;text-align:center;text-anchor:middle;fill:#000000;fill-opacity:1;stroke-width:0.26458332"
-         id="tspan6063-3-0-8-3-6">DEC: cent</tspan></text>
-    <text
-       xml:space="preserve"
-       style="font-style:normal;font-weight:normal;font-size:3.52777767px;line-height:1;font-family:sans-serif;text-align:center;letter-spacing:0px;word-spacing:0px;text-anchor:middle;opacity:1;fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.26458332"
-       x="73.081749"
-       y="56.58913"
-       id="text5999-1-9-9-8-33-8-3"><tspan
-         sodipodi:role="line"
-         x="73.081749"
-         y="56.58913"
-         style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:2.82222223px;line-height:1;font-family:Ubuntu;-inkscape-font-specification:Ubuntu;text-align:center;text-anchor:middle;fill:#000000;fill-opacity:1;stroke-width:0.26458332"
-         id="tspan6063-3-0-8-3-6-8">Time +</tspan></text>
-    <text
-       xml:space="preserve"
-       style="font-style:normal;font-weight:normal;font-size:3.52777767px;line-height:1;font-family:sans-serif;text-align:center;letter-spacing:0px;word-spacing:0px;text-anchor:middle;opacity:1;fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.26458332"
-       x="73.042763"
-       y="75.16732"
-       id="text5999-1-9-9-8-33-8-3-0"><tspan
-         sodipodi:role="line"
-         x="73.042763"
-         y="75.16732"
-         style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:2.82222223px;line-height:1;font-family:Ubuntu;-inkscape-font-specification:Ubuntu;text-align:center;text-anchor:middle;fill:#000000;fill-opacity:1;stroke-width:0.26458332"
-         id="tspan6063-3-0-8-3-6-8-5">Time -</tspan></text>
+         style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:2.82222223px;line-height:1;font-family:Ubuntu;-inkscape-font-specification:Ubuntu;text-align:center;text-anchor:middle;stroke-width:0.26458332">vrstvy</tspan></text>
   </g>
   <g
      inkscape:groupmode="layer"
@@ -1003,7 +799,7 @@
        id="btn_172"
        style="fill:#a6a6a6;fill-opacity:0.01846152;stroke:#160000;stroke-width:0.26458332;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:0.97538458;paint-order:stroke markers fill"
        ry="1"
-       class="btn" />
+       class="btn"><title>Změna vrstvy: přepíná mezi 1. vrstvou (objektivy, tmavé popisky) a 2. vrstvou (montáž RA/DEC, zelené popisky). Ve 2. vrstvě svítí LED.</title></rect>
     <rect
        y="48.238022"
        x="9.3866711"
@@ -1012,7 +808,8 @@
        id="btn_69"
        style="fill:#a6a6a6;fill-opacity:0.01846152;stroke:#160000;stroke-width:0.26458332;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:0.97538458;paint-order:stroke markers fill"
        ry="1"
-       class="btn" />
+       class="btn"><title>1. vrstva: Objektiv Ha: clona + (jede, dokud držíte)
+2. vrstva: RA na střed: RA motor jede na uloženou výchozí polohu. RA je nekonečná osa, takže to nemá praktický význam.</title></rect>
     <rect
        y="66.816216"
        x="9.3866711"
@@ -1021,7 +818,8 @@
        id="btn_71"
        style="fill:#a6a6a6;fill-opacity:0.01846152;stroke:#160000;stroke-width:0.26458332;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:0.97538458;paint-order:stroke markers fill"
        ry="1"
-       class="btn" />
+       class="btn"><title>1. vrstva: Objektiv Ha: clona − (jede, dokud držíte)
+2. vrstva: bez funkce</title></rect>
     <rect
        y="85.394417"
        x="9.3866711"
@@ -1030,7 +828,8 @@
        id="btn_75"
        style="fill:#a6a6a6;fill-opacity:0.01846152;stroke:#160000;stroke-width:0.26458332;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:0.97538458;paint-order:stroke markers fill"
        ry="1"
-       class="btn" />
+       class="btn"><title>1. vrstva: Objektiv Ha: ostření + (jede, dokud držíte)
+2. vrstva: RA −: posuv v rektascenzi zrychlením nebo zpomalením hodinového stroje, dokud držíte</title></rect>
     <rect
        y="103.97262"
        x="9.3866711"
@@ -1039,7 +838,8 @@
        id="btn_79"
        style="fill:#a6a6a6;fill-opacity:0.01846152;stroke:#160000;stroke-width:0.26458332;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:0.97538458;paint-order:stroke markers fill"
        ry="1"
-       class="btn" />
+       class="btn"><title>1. vrstva: Objektiv Ha: ostření − (jede, dokud držíte)
+2. vrstva: bez funkce</title></rect>
     <rect
        y="122.55081"
        x="9.3866711"
@@ -1048,7 +848,8 @@
        id="btn_82"
        style="fill:#a6a6a6;fill-opacity:0.01846152;stroke:#160000;stroke-width:0.26458332;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:0.97538458;paint-order:stroke markers fill"
        ry="1"
-       class="btn" />
+       class="btn"><title>1. vrstva: bez funkce
+2. vrstva: bez funkce</title></rect>
     <rect
        y="28.662489"
        x="28.13777"
@@ -1057,7 +858,7 @@
        id="btn_15"
        style="fill:#a6a6a6;fill-opacity:0.01846152;stroke:#160000;stroke-width:0.26458332;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:0.97538458;paint-order:stroke markers fill"
        ry="1"
-       class="btn" />
+       class="btn"><title>Kopule vlevo: kopule se otáčí, dokud klávesu držíte. Funguje v obou vrstvách.</title></rect>
     <rect
        y="48.49614"
        x="28.144979"
@@ -1066,7 +867,8 @@
        id="btn_98"
        style="fill:#a6a6a6;fill-opacity:0.01846152;stroke:#160000;stroke-width:0.26458332;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:0.97538458;paint-order:stroke markers fill"
        ry="1"
-       class="btn" />
+       class="btn"><title>1. vrstva: Objektiv Wl: clona + (jede, dokud držíte)
+2. vrstva: DEC na střed: osa DEC jede na uloženou výchozí polohu (home v konfiguraci)</title></rect>
     <rect
        y="67.074333"
        x="28.144979"
@@ -1075,7 +877,8 @@
        id="btn_72"
        style="fill:#a6a6a6;fill-opacity:0.01846152;stroke:#160000;stroke-width:0.26458332;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:0.97538458;paint-order:stroke markers fill"
        ry="1"
-       class="btn" />
+       class="btn"><title>1. vrstva: Objektiv Wl: clona − (jede, dokud držíte)
+2. vrstva: DEC +: posuv v deklinaci, dokud držíte</title></rect>
     <rect
        y="85.652534"
        x="28.144979"
@@ -1084,7 +887,8 @@
        id="btn_76"
        style="fill:#a6a6a6;fill-opacity:0.01846152;stroke:#160000;stroke-width:0.26458332;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:0.97538458;paint-order:stroke markers fill"
        ry="1"
-       class="btn" />
+       class="btn"><title>1. vrstva: Objektiv Wl: ostření + (jede, dokud držíte)
+2. vrstva: bez funkce</title></rect>
     <rect
        y="104.23073"
        x="28.144979"
@@ -1093,7 +897,8 @@
        id="btn_80"
        style="fill:#a6a6a6;fill-opacity:0.01846152;stroke:#160000;stroke-width:0.26458332;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:0.97538458;paint-order:stroke markers fill"
        ry="1"
-       class="btn" />
+       class="btn"><title>1. vrstva: Objektiv Wl: ostření − (jede, dokud držíte)
+2. vrstva: DEC −: posuv v deklinaci, dokud držíte</title></rect>
     <rect
        y="122.80891"
        x="28.144979"
@@ -1102,7 +907,8 @@
        id="btn_11"
        style="fill:#a6a6a6;fill-opacity:0.01846152;stroke:#160000;stroke-width:0.26458332;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:0.97538458;paint-order:stroke markers fill"
        ry="1"
-       class="btn" />
+       class="btn"><title>1. vrstva: bez funkce
+2. vrstva: bez funkce</title></rect>
     <rect
        y="28.662493"
        x="46.904163"
@@ -1111,7 +917,7 @@
        id="btn_155"
        style="fill:#a6a6a6;fill-opacity:0.01846152;stroke:#160000;stroke-width:0.26458332;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:0.97538458;paint-order:stroke markers fill"
        ry="1"
-       class="btn" />
+       class="btn"><title>Kopule vpravo: kopule se otáčí, dokud klávesu držíte. Funguje v obou vrstvách.</title></rect>
     <rect
        y="48.496143"
        x="46.903309"
@@ -1120,7 +926,8 @@
        id="btn_55"
        style="fill:#a6a6a6;fill-opacity:0.01846152;stroke:#160000;stroke-width:0.26458332;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:0.97538458;paint-order:stroke markers fill"
        ry="1"
-       class="btn" />
+       class="btn"><title>1. vrstva: Krytka 1: otevře nebo zavře
+2. vrstva: bez funkce</title></rect>
     <rect
        y="67.074341"
        x="46.903309"
@@ -1129,7 +936,8 @@
        id="btn_73"
        style="fill:#a6a6a6;fill-opacity:0.01846152;stroke:#160000;stroke-width:0.26458332;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:0.97538458;paint-order:stroke markers fill"
        ry="1"
-       class="btn" />
+       class="btn"><title>1. vrstva: Krytka 2: otevře nebo zavře
+2. vrstva: bez funkce</title></rect>
     <rect
        y="85.652534"
        x="46.903309"
@@ -1138,7 +946,8 @@
        id="btn_77"
        style="fill:#a6a6a6;fill-opacity:0.01846152;stroke:#160000;stroke-width:0.26458332;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:0.97538458;paint-order:stroke markers fill"
        ry="1"
-       class="btn" />
+       class="btn"><title>1. vrstva: bez funkce
+2. vrstva: RA +: posuv v rektascenzi zrychlením nebo zpomalením hodinového stroje, dokud držíte</title></rect>
     <rect
        y="104.23073"
        x="46.903309"
@@ -1147,7 +956,8 @@
        id="btn_81"
        style="fill:#a6a6a6;fill-opacity:0.01846152;stroke:#160000;stroke-width:0.26458332;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:0.97538458;paint-order:stroke markers fill"
        ry="1"
-       class="btn" />
+       class="btn"><title>1. vrstva: bez funkce
+2. vrstva: bez funkce</title></rect>
     <rect
        y="122.80891"
        x="46.903309"
@@ -1156,7 +966,8 @@
        id="btn_83"
        style="fill:#a6a6a6;fill-opacity:0.01846152;stroke:#160000;stroke-width:0.26458332;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:0.97538458;paint-order:stroke markers fill"
        ry="1"
-       class="btn" />
+       class="btn"><title>1. vrstva: bez funkce
+2. vrstva: bez funkce</title></rect>
     <rect
        y="28.430857"
        x="65.67057"
@@ -1165,7 +976,7 @@
        id="btn_140"
        style="fill:#a6a6a6;fill-opacity:0.01846152;stroke:#160000;stroke-width:0.26458332;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:0.97538458;paint-order:stroke markers fill"
        ry="1"
-       class="btn" />
+       class="btn"><title>Hodinový stroj: zapne nebo vypne sledování. Pod limitem výšky Slunce zapnout nejde. Funguje v obou vrstvách.</title></rect>
     <rect
        y="48.200218"
        x="65.661629"
@@ -1174,7 +985,8 @@
        id="btn_14"
        style="fill:#a6a6a6;fill-opacity:0.01846152;stroke:#160000;stroke-width:0.26458332;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:0.97538458;paint-order:stroke markers fill"
        ry="1"
-       class="btn" />
+       class="btn"><title>1. vrstva: Kalibrace montáže: osa DEC přejede na koncák a vrátí se do středu. Spustí se hned, bez potvrzení.
+2. vrstva: Rychlost 1 ručního posuvu (nejpomalejší)</title></rect>
     <rect
        y="66.778412"
        x="65.661629"
@@ -1183,7 +995,8 @@
        id="btn_74"
        style="fill:#a6a6a6;fill-opacity:0.01846152;stroke:#160000;stroke-width:0.26458332;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:0.97538458;paint-order:stroke markers fill"
        ry="1"
-       class="btn" />
+       class="btn"><title>1. vrstva: As střed: označí současnou polohu os jako střed rozsahu. Montáží nehýbe; použijte jen tehdy, když opravdu stojí uprostřed.
+2. vrstva: Rychlost 2 ručního posuvu</title></rect>
     <rect
        y="85.356613"
        x="65.661629"
@@ -1192,7 +1005,8 @@
        id="btn_78"
        style="fill:#a6a6a6;fill-opacity:0.01846152;stroke:#160000;stroke-width:0.26458332;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:0.97538458;paint-order:stroke markers fill"
        ry="1"
-       class="btn" />
+       class="btn"><title>1. vrstva: bez funkce
+2. vrstva: Rychlost 3 ručního posuvu (nejrychlejší)</title></rect>
     <rect
        y="104.23424"
        x="65.688545"
@@ -1201,7 +1015,8 @@
        id="btn_96"
        style="fill:#a6a6a6;fill-opacity:0.01846152;stroke:#160000;stroke-width:0.26574314;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:0.97538458;paint-order:stroke markers fill"
        ry="1.0087864"
-       class="btn" />
+       class="btn"><title>1. vrstva: bez funkce
+2. vrstva: bez funkce</title></rect>
   </g>
   <metadata
      id="metadata10361">
@@ -1242,17 +1057,30 @@ function send(arg) {
 
 
 
-$(document).on('mousedown', '.btn', function () {
-    console.log("keydown")
-    console.log(this.id.split("_")[1])
-    send(this.id.split("_")[1]+"d")
-});
+// Stisknuta klavesa se uvolni vzdy: pri pusteni tlacitka kdekoli na strance, pri sjeti
+// kurzoru z klavesy i pri opusteni okna. Jinak by pohyb montaze nebo kopule bezel dal.
+var pressedKey = null;
 
-$(document).on('mouseup', '.btn', function () {
-    console.log("keyup")
-    console.log(this.id.split("_")[1])
-    send(this.id.split("_")[1]+"u")
+function keyDown(id) {
+    keyUp();
+    pressedKey = id.split("_")[1];
+    send(pressedKey+"d");
+}
+
+function keyUp() {
+    if (pressedKey !== null) {
+        send(pressedKey+"u");
+        pressedKey = null;
+    }
+}
+
+$(document).on('mousedown touchstart', '.btn[id^="btn_"]', function (ev) {
+    ev.preventDefault();
+    keyDown(this.id);
 });
+$(document).on('mouseleave', '.btn[id^="btn_"]', keyUp);
+$(document).on('mouseup touchend touchcancel', keyUp);
+$(window).on('blur', keyUp);
 
 
 var rcvLayer = new ROSLIB.Topic({
@@ -1261,13 +1089,34 @@ var rcvLayer = new ROSLIB.Topic({
   messageType : 'std_msgs/String'
 });
 
+// Prepnuti vrstvy posila klavesnice take jako "layerN" mezi stisky klaves
+var rcvKeys = new ROSLIB.Topic({
+  ros : ros,
+  name : '{{ FeatureParams["layer"].replace("/layer", "/out") }}',
+  messageType : 'std_msgs/String'
+});
+
+rcvKeys.subscribe(function(msg) {
+    var m = /^layer(\d+)$/.exec(msg.data);
+    if (m) { showLayer(m[1]); }
+});
+
 rcvLayer.subscribe(function(msg) {
     console.log(msg);
-    document.getElementById('layer_info').innerHTML = "vrstva:"+msg.data;
-    $('.layer').css('opacity', 0.5);
-    $('#layer'+msg.data).css('opacity', 1);
-
+    showLayer(msg.data);
 });
+
+function showLayer(layer) {
+    var msg = { data: String(layer) };
+    // zvyrazneni aktivni vrstvy: polovina klaves a popisky druhe vrstvy zasednou
+    var other = msg.data == "1" ? "0" : "1";
+    $('.layer' + msg.data + '_half, .layer' + msg.data + '_label').removeClass('kbd-off');
+    $('.layer' + other + '_half, .layer' + other + '_label').addClass('kbd-off');
+    // LED sviti ve druhe vrstve: zhasnuta je tmave zelena, rozsvicena zari
+    var on = msg.data == "1";
+    $('#led').css({ fill: on ? '#d8ffcf' : '#256a1a', stroke: on ? '#5dff3a' : '#3f8f31' });
+    $('#led_glow, #led_glow2').css('display', on ? 'inline' : 'none');
+}
 
 
 </script>

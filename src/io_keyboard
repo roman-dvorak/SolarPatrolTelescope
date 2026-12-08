@@ -21,6 +21,8 @@ class user_input(arom_helper.AromNode):
         self.set_feature('external',{'location': __file__+".feature.hbs",'type': "numerical"})
         self.set_feature('external',{'feature': __file__+".feature.hbs", 'type': "numerical", 'name': 'Keyboard', 'toppic_rx': "/ui"+rospy.get_name()+"/in/raw", 'layer': '/ui'+rospy.get_name()+'/layer'})
         self.btn_pub = rospy.Publisher('/ui'+rospy.get_name()+'/out', std_msgs.msg.String, queue_size=15, latch=False, tcp_nodelay=True)
+        # aktualni vrstva pro web UI (latch: nove otevrena stranka dostane posledni stav)
+        self.layer_pub = rospy.Publisher('/ui'+rospy.get_name()+'/layer', std_msgs.msg.String, queue_size=1, latch=True)
         
         rospy.logwarn("data odesilam na toppic " + '/ui'+str(rospy.get_name())+'/out')
         #rospy.Subscriber("/led/duty", std_msgs.msg.String, self.callback)
@@ -101,6 +103,9 @@ class user_input(arom_helper.AromNode):
 
         data = []
 
+        # klavesy z webove klavesnice: "<kod>d" = stisk, "<kod>u" = uvolneni
+        rospy.Subscriber('/ui'+rospy.get_name()+'/in/raw', std_msgs.msg.String, self.web_key)
+
         while not rospy.is_shutdown():
             for dev in [self.device1.read(), self.device2.read()]:
                 try:
@@ -115,18 +120,30 @@ class user_input(arom_helper.AromNode):
 
 
     def GetKey(self, event):
-        if event.code == self.toggle_button:
-            if event.value == 1:
+        return self.handle_key(event.code, event.value)
+
+    def web_key(self, msg):
+        try:
+            code = int(msg.data[:-1])
+            value = {'d': 1, 'u': 0}[msg.data[-1]]
+        except (ValueError, KeyError):
+            print "Neplatna klavesa z webu:", repr(msg.data)
+            return
+        self.handle_key(code, value)
+
+    def handle_key(self, code, value):
+        if code == self.toggle_button:
+            if value == 1:
                 layer = self.toggleLayer()
                 self.toggleLED()
                 self.btn_pub.publish("layer"+str(layer))
         else:
-            key = self.keymap[self.layer][event.code]
+            key = self.keymap[self.layer].get(code)
             if key:
-                self.btn_pub.publish(str(key)+str(event.value))
+                self.btn_pub.publish(str(key)+str(value))
                 self.blikLED()
-                print "KEY:", (key, event.value)
-                return (key, event.value)
+                print "KEY:", (key, value)
+                return (key, value)
             else:
                 print "Klavesa nenastavena"
 
@@ -135,6 +152,7 @@ class user_input(arom_helper.AromNode):
         if self.layer >= self.layer_count:
             self.layer = self.layer_count
         print "Layer set to:", self.layer
+        self.layer_pub.publish(str(self.layer))
         return self.layer
 
     def toggleLayer(self, step = +1):
@@ -142,6 +160,7 @@ class user_input(arom_helper.AromNode):
         if self.layer >= self.layer_count:
             self.layer = 0
         #print "Layer toggled to:", self.layer
+        self.layer_pub.publish(str(self.layer))
         return self.layer
 
     def toggleLED(self):
