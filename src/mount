@@ -7,12 +7,42 @@ import std_msgs
 import axis
 import json
 import os
+import sys
 import zmq
+import math
 
 import solar_patrol_telescope.msg
 from arom_helper import AromNode
 
 def sign(x): return 1 if x >= 0 else -1
+
+class AxisKeep(axis.axis):
+    """axis.axis, ktery pri vytvoreni neresetuje radic. Konstruktor axis.axis vola
+    Setup(ResetDevice=True), coz vynuluje polohu (ABS_POS) a prepne krokovani na 1/16."""
+    def Setup(self, *args, **kwargs):
+        pass
+
+def sun_altaz(t, lat, lon):
+    """Poloha Slunce pro unix cas t (UTC) a misto lat/lon [deg, vychodni delka kladna].
+    Vraci (alt, az, ra, dec): alt, az a dec ve stupnich, ra v hodinach (rovnik a ekvinokcium data);
+    az od severu pres vychod, alt vcetne refrakce.
+    Nizkopresny algoritmus z Astronomical Almanac, chyba < 0.02 deg (roky 1950-2050)."""
+    rad = math.pi/180.0
+    n = t/86400.0 + 2440587.5 - 2451545.0           # dny od J2000.0
+    L = (280.460 + 0.9856474*n) % 360.0             # stredni delka
+    g = ((357.528 + 0.9856003*n) % 360.0)*rad       # stredni anomalie
+    lam = (L + 1.915*math.sin(g) + 0.020*math.sin(2*g))*rad   # eklipticka delka
+    eps = (23.439 - 0.0000004*n)*rad                # sklon ekliptiky
+    ra = math.atan2(math.cos(eps)*math.sin(lam), math.cos(lam))
+    dec = math.asin(math.sin(eps)*math.sin(lam))
+    gmst = (18.697374558 + 24.06570982441908*n) % 24.0        # [h]
+    ha = (gmst*15.0 + lon)*rad - ra                 # hodinovy uhel
+    la = lat*rad
+    alt = math.asin(math.sin(la)*math.sin(dec) + math.cos(la)*math.cos(dec)*math.cos(ha))/rad
+    az = math.atan2(-math.cos(dec)*math.sin(ha), math.sin(dec)*math.cos(la) - math.cos(dec)*math.cos(ha)*math.sin(la))/rad % 360.0
+    if alt > -1.0:  # refrakce (Saemundsson), [arcmin] -> [deg]
+        alt += 1.02/math.tan((alt + 10.3/(alt + 5.11))*rad)/60.0
+    return alt, az, (ra/rad % 360.0)/15.0, dec/rad
 
 class SolarLab(AromNode):
     node_name = "mount"
@@ -33,6 +63,7 @@ class SolarLab(AromNode):
         self.tracking = False
         self.operation = []
         self.run = True
+        self.poweroff = False   # True jen po prikazu 'poweroff' na /syscmd
         self.time_scale = 1
         self.update_scaling_last = 0
         self.update_scaling_last_timeval = 0
@@ -59,9 +90,29 @@ class SolarLab(AromNode):
         self.ra_range = self.conf['ra']['range']
         self.dec_range = self.conf['dec']['range']
 
+        # Skutecna poloha DEC v krocich radice. Cteni polohy z radice ztraci nejvyssi bit kazdeho
+        # bajtu a knihovna axis ho nasobi dvema, takze POSITION = 2 * (poloha mod 32768).
+        # Chybejici bit 15 se proto dopocitava sledovanim preteceni (dec_wrap).
+        self.dec_reg = int(self.conf['dec'].get('reg', self.dec_range[1]/2))
+        self.dec_wrap = self.dec_reg // 32768
+        self.dec_low_last = None
+
         self.ra_jog = 0
         self.ra_jog_delta = abs(float(self.conf['time'].get('ra_jog_delta', self.conf['time']['speed_solar'])))*3
 
+
+        # Hlidani vysky Slunce: pod limitem se vypne hodinovy stroj a automaticke otaceni kopule
+        site = self.conf.setdefault('site', {})
+        site.setdefault('lat', 49.9153)   # Ondrejov [deg N]
+        site.setdefault('lon', 14.7811)   # [deg E]
+        self.conf.setdefault('sun', {}).setdefault('min_alt', 0.0)  # [deg], -90 = hlidani vypnuto
+        self.sun_min_alt = float(self.conf['sun']['min_alt'])
+        self.sun_alt = 0.0
+        self.sun_az = 0.0
+        self.sun_ra = 0.0
+        self.sun_dec = 0.0
+        self.sun_below = False
+        self.sun_stop_time = 0   # kdy limit naposledy vypnul hodinovy stroj/kopuli
 
         print("nastavit konfiguraci pro gpio")
         self.dome_auto = False
@@ -75,6 +126,7 @@ class SolarLab(AromNode):
         self.pub_motor_time = rospy.Publisher(node_name+"/motor_time", std_msgs.msg.String, queue_size=1)
         self.pub_dome = rospy.Publisher(node_name+"/dome_times", std_msgs.msg.String, queue_size=1, latch=True)
         self.status = rospy.Publisher(node_name+"/status", solar_patrol_telescope.msg.PatrolaMountStatus, queue_size=5, latch=True)
+        self.pub_sun = rospy.Publisher(node_name+"/sun", std_msgs.msg.String, queue_size=1, latch=True)
         #self.pub_ostreni_pos = rospy.Publisher(node_name+"/ostreni/position", std_msgs.msg.String, queue_size=1, latch = True)
         #self.pub_iris_pos = rospy.Publisher(node_name+"/iris/position", std_msgs.msg.String, queue_size=1, latch = True)
 
@@ -83,6 +135,7 @@ class SolarLab(AromNode):
         self.sub_motor_time_day = rospy.Subscriber("/motor_time_day", std_msgs.msg.String, self.ui_set_std_day)
         self.sub_motor_time_night = rospy.Subscriber("/motor_time_night", std_msgs.msg.String, self.ui_set_std_night)
         self.sub_dome_request = rospy.Subscriber(node_name+'/dome/setting', solar_patrol_telescope.msg.PatrolaDomeSettings, self.dome_update)
+        self.sub_sun_request = rospy.Subscriber(node_name+'/sun/setting', std_msgs.msg.String, self.sun_setting)
 
         self.sub_sysmsg = rospy.Subscriber('/syscmd', std_msgs.msg.String, self.sys_msg)
 
@@ -98,9 +151,28 @@ class SolarLab(AromNode):
         self.socket = context.socket(zmq.PAIR)
         self.socket.bind("tcp://*:%s" %(str(port)))
 
-        self.reinitMotors()
-        # UVodni kalibrace... 
-        self.calibration()
+        # Uvodni kalibrace jen pri prvnim startu od spusteni roscore (tj. po zapnuti PC).
+        # Pri restartu driveru (respawn z roslaunch, restart_mount.sh) uz je na parametrickem
+        # serveru ~calibrated a poloha os se vezme z posledniho ulozeneho stavu v konfiguraci.
+        # Kalibraci lze preskocit i parametrem --no-calibration.
+        # Bez kalibrace se radice motoru neresetuji, takze si drzi presnou polohu (ABS_POS).
+        # Obnova polohy z konfigurace by ji pokazila: vycitana POSITION neni hodnota, kterou
+        # lze zapsat zpet (cteni je posunute o bit a ztraci nejvyssi bit kazdeho bajtu).
+        # --reinit-motors: bez kalibrace, ale s plnou inicializaci radicu (poloha os pak neplati,
+        # je treba ji nastavit prikazem mount_center1 nebo kalibraci).
+        if '--reinit-motors' in rospy.myargv(argv=sys.argv):
+            print("Start bez kalibrace montaze, s inicializaci radicu (--reinit-motors)")
+            self.reinitMotors()
+        elif '--no-calibration' in rospy.myargv(argv=sys.argv):
+            print("Start bez kalibrace montaze (--no-calibration)")
+            self.reinitMotors(reset = False)
+        elif rospy.get_param('~calibrated', False):
+            print("Start bez kalibrace montaze (restart uzlu)")
+            self.reinitMotors(reset = False)
+        else:
+            self.reinitMotors()
+            self.calibration()
+        rospy.set_param('~calibrated', True)
 
         self.pub_dome.publish("%f;%f" %(self.dome_move_period, self.dome_move_time))
         self.pymlab(device="gpio_dome", method="config_ports", parameters=str(dict(port0 = 0x00, port1 = 0x00)))
@@ -114,6 +186,11 @@ class SolarLab(AromNode):
                 i += 1
                 if i > 10:
                     i = 0
+                    try:
+                        self.sun_update()
+                    except Exception, e:
+                        print "err sun>", repr(e)
+
                     self.motor_ra_status = self.motor_ra.getStatus()
                     self.motor_dec_status = self.motor_dec.getStatus()
                     self.motor_time_status = self.motor_time.getStatus()
@@ -124,9 +201,10 @@ class SolarLab(AromNode):
                     self.pub_motor_dec.publish(json.dumps(self.motor_dec_status, ensure_ascii=False))
                     self.pub_motor_time.publish(json.dumps(self.motor_time_status, ensure_ascii=False))
 
+                    self.dec_position_update()
                     self.save_config()
 
-                self.status.publish(ra = self.motor_ra_status['POSITION_SW'], dec=self.motor_dec_status['POSITION_SW'], time_machine = self.time_speed*int(self.tracking), speed_mode = self.speed_mode, dome_mode = int(self.dome_auto), time_mode = int(self.time_mode))
+                self.status.publish(ra = self.motor_ra_status['POSITION_SW'], dec=self.dec_percent(), time_machine = self.time_speed*int(self.tracking), speed_mode = self.speed_mode, dome_mode = int(self.dome_auto), time_mode = int(self.time_mode))
 
                 try:
                     msg = self.socket.recv(flags=zmq.NOBLOCK)
@@ -136,7 +214,10 @@ class SolarLab(AromNode):
                     msg = None
 
                 if msg:
-                    if 'move;' in msg:
+                    if 'move;' in msg and self.sun_below:
+                        pass # Slunce je pod limitem, pozadavky pointace se ignoruji
+
+                    elif 'move;' in msg:
                         time_val = float(msg.split(';')[1])
                         dec = float(msg.split(';')[2])
                         #print("prikaz pro trackovani - move", time_val, dec)
@@ -238,6 +319,10 @@ class SolarLab(AromNode):
                         print "DEC - center"
                         self.motor_dec.GoTo(self.conf['dec']['home'])
 
+                    elif 'DEC_gocenter1' == req:
+                        print "DEC - prejezd do stredu rozsahu (poloha po kalibraci)"
+                        self.motor_dec.GoTo((self.dec_range[1])/2)
+
                     elif 'DEC_M0' == req or 'DEC_P0' == req:
                         print "DEC - OFF"
                         self.motor_dec.Float()
@@ -273,16 +358,21 @@ class SolarLab(AromNode):
 
                     elif 'dome_toggle0' == req:
                         print 'dome ctrl - auto'
-                        self.dome_auto = not self.dome_auto
+                        if self.sun_below and not self.dome_auto:
+                            print "Slunce je pod limitem, automaticke otaceni kopule nelze zapnout"
+                        else:
+                            self.dome_auto = not self.dome_auto
 
                     elif 'mount_init1' == req:
                         print "Inicializace montaze - automaticke vysteredeni"
                         self.calibration()
+                        i = 10 # hned nacist stav motoru
 
                     elif 'mount_center1' == req:
                         "nastaveni motoru na stred"
                         self.motor_ra.setPosition((self.ra_range[1])/2)
                         self.motor_dec.setPosition((self.dec_range[1])/2)
+                        self.dec_position_set((self.dec_range[1])/2)
 
                     #elif 'update_scaling' == req:
                     #    self.tracking = 1
@@ -292,7 +382,10 @@ class SolarLab(AromNode):
 
                     elif 'tracking_toggle0' == req:
                         self.tracking = not self.tracking
-                        if self.tracking:
+                        if self.tracking and self.sun_below:
+                            print "Slunce je pod limitem, hodinovy stroj nelze zapnout"
+                            self.tracking = False
+                        elif self.tracking:
                             print "tracking ON"
                             if self.time_mode == 1:
                                 # sval = abs(int((self.conf['time']['speed_solar'] * 2.5e-7)/(2**-28)))
@@ -343,9 +436,78 @@ class SolarLab(AromNode):
         except:
            print("Nepovedlo se zastavit hodinovy stroj")
 
-        time.sleep(5)
-        print("Ted se zacnu vypinat")
-        os.system('poweroff')
+        # PC se vypina jen na vyslovny prikaz; pri restartu/ukonceni uzlu (SIGINT, rosnode kill) ne.
+        if self.poweroff:
+            time.sleep(5)
+            print("Ted se zacnu vypinat")
+            os.system('poweroff')
+        else:
+            print("Uzel mount ukoncen bez vypnuti PC")
+
+    def dec_position_set(self, reg):
+        """Poloha DEC je znama (po kalibraci, po nastaveni stredu)."""
+        self.dec_reg = int(reg)
+        self.dec_wrap = self.dec_reg // 32768
+        self.dec_low_last = None
+
+    def dec_position_update(self):
+        """Dopocet skutecne polohy DEC z posledniho stavu motoru (vola se 1x za sekundu).
+        Mezi dvema ctenimi se motor posune nejvys o stovky kroku, takze skok o vic nez
+        pul rozsahu znamena preteceni spodnich 15 bitu."""
+        low = (int(self.motor_dec_status['POSITION']) & 0xffff)/2
+        if self.dec_low_last is not None:
+            d = low - self.dec_low_last
+            if d < -16384: self.dec_wrap += 1
+            elif d > 16384: self.dec_wrap -= 1
+        self.dec_low_last = low
+        self.dec_reg = self.dec_wrap*32768 + low
+
+    def dec_percent(self):
+        """Poloha DEC v procentech rozsahu: 0 = dec_range[0] (smer DEC nahoru), 100 = dec_range[1]."""
+        return (self.dec_reg - self.dec_range[0])*100.0/(self.dec_range[1] - self.dec_range[0])
+
+    def sun_update(self):
+        """Prepocet polohy Slunce (1x za sekundu). Pod limitem vypne hodinovy stroj a automaticke
+        otaceni kopule; dokud je Slunce pod limitem, nejdou zapnout (viz tracking_toggle0, dome_toggle0)."""
+        self.sun_alt, self.sun_az, self.sun_ra, self.sun_dec = sun_altaz(time.time(), float(self.conf['site']['lat']), float(self.conf['site']['lon']))
+        below = self.sun_alt < self.sun_min_alt
+        if below and (not self.sun_below or self.tracking or self.dome_auto):
+            print("Slunce je pod limitem (%.2f < %.2f deg), vypinam hodinovy stroj a kopuli" %(self.sun_alt, self.sun_min_alt))
+            self.sun_below = True
+            if self.tracking or self.dome_auto or self.ra_jog or self.update_scaling_last:
+                self.sun_stop_time = time.time()
+            guiding = self.update_scaling_last
+            self.tracking = False
+            self.dome_auto = False
+            self.ra_jog = 0
+            self.time_scale = 1
+            self.update_scaling_last = 0
+            self.update_scaling_last_timeval = 0
+            self.update_scaling_last_dec = 0
+            self.motor_time.Float()
+            if guiding:
+                self.motor_dec.Float() # DEC bezela jen kvuli pointaci
+        self.sun_below = below
+
+        self.pub_sun.publish(json.dumps({
+            'alt': round(self.sun_alt, 2),
+            'az': round(self.sun_az, 2),
+            'ra': round(self.sun_ra, 5),     # [h]
+            'dec': round(self.sun_dec, 4),   # [deg]
+            'min_alt': self.sun_min_alt,
+            'below': below,
+            'stop_time': self.sun_stop_time}))
+
+    def sun_setting(self, data):
+        print("sun min_alt", data.data)
+        try:
+            val = float(data.data)
+        except ValueError:
+            print("neplatna hodnota limitu vysky Slunce")
+            return
+        self.sun_min_alt = max(-90.0, min(90.0, val))
+        self.conf['sun']['min_alt'] = self.sun_min_alt
+        self.save_config(update_position=False)
 
     def time_run(self, v):
         """Jizda casove osy rychlosti v (jednotky jako speed_solar). Znamenko urcuje smer.
@@ -371,47 +533,30 @@ class SolarLab(AromNode):
         else:
             self.motor_time.Run(1, self.conf['time']['speed_night'])
 
-    def reinitMotors(self):
-        self.motor_ra = axis.axis(SPI = self.pymlab, SPI_CS = 0b0001, Direction = True, StepsPerUnit = 1, protocol = 'arom', arom_spi_name = 'mount_ra')
-        self.motor_ra.Setup(
-                       MAX_SPEED = 500,
-                       KVAL_ACC=0.2,
-                       KVAL_RUN=0.2,
-                       KVAL_DEC=0.2,
-                       ACC = 100,
-                       DEC = 1000,
-                       FS_SPD=3000,
-                       STEP_MODE=axis.axis.STEP_MODE_FULL)
-
-        self.motor_ra.Float()
-        self.motor_ra.MaxSpeed(self.conf['ra']['speed_1'])
-        self.motor_ra.SetSwRange(self.ra_range[0], self.ra_range[1])
-
-        #print "MIKROKROKOVANI!!"
-        #print self.motor_ra.getParam(0x16)
-
-        self.motor_dec = axis.axis(SPI = self.pymlab, SPI_CS = 0b0001, Direction = True, StepsPerUnit = 1, protocol = 'arom', arom_spi_name = 'mount_dec')
-        self.motor_dec.Setup(
-                       MAX_SPEED = 500,
-                       KVAL_ACC=0.2,
-                       KVAL_RUN=0.2,
-                       KVAL_DEC=0.2,
-                       ACC = 100,
-                       DEC = 1000,
-                       FS_SPD=3000,
-                       STEP_MODE=axis.axis.STEP_MODE_FULL)
-
-
-        self.motor_dec.Float()
-        self.motor_dec.MaxSpeed(self.conf['dec']['speed_1'])
-        self.motor_dec.SetSwRange(self.dec_range[0], self.dec_range[1])
-
-        self.motor_time = axis.axis(SPI = self.pymlab, SPI_CS = 0b0001, Direction = True, StepsPerUnit = 1, protocol = 'arom', arom_spi_name = 'mount_time')
+    def reinitMotors(self, reset = True):
+        """reset=True: plna inicializace radicu (reset cipu, parametry, poloha z konfigurace).
+        reset=False: restart uzlu bez kalibrace - radice se nechaji, jak je nastavil predchozi
+        beh; reset i zapis STEP_MODE by vynulovaly polohu (ABS_POS). Motory se jen zastavi."""
+        Axis = axis.axis if reset else AxisKeep
+        self.motor_ra = Axis(SPI = self.pymlab, SPI_CS = 0b0001, Direction = True, StepsPerUnit = 1, protocol = 'arom', arom_spi_name = 'mount_ra')
+        self.motor_dec = Axis(SPI = self.pymlab, SPI_CS = 0b0001, Direction = True, StepsPerUnit = 1, protocol = 'arom', arom_spi_name = 'mount_dec')
+        self.motor_time = Axis(SPI = self.pymlab, SPI_CS = 0b0001, Direction = True, StepsPerUnit = 1, protocol = 'arom', arom_spi_name = 'mount_time')
         time.sleep(0.2)
-        
-        # hodnoty do 2018/07/20: 0.12, 0.12, 0.12
-        
-        self.motor_time.Setup(
+
+        if reset:
+            for motor in (self.motor_ra, self.motor_dec):
+                motor.Setup(
+                       MAX_SPEED = 500,
+                       KVAL_ACC=0.2,
+                       KVAL_RUN=0.2,
+                       KVAL_DEC=0.2,
+                       ACC = 100,
+                       DEC = 1000,
+                       FS_SPD=3000,
+                       STEP_MODE=axis.axis.STEP_MODE_FULL)
+
+            # hodnoty do 2018/07/20: 0.12, 0.12, 0.12
+            self.motor_time.Setup(
                        MAX_SPEED = 300,
                        KVAL_ACC=0.15,
                        KVAL_RUN=0.15,
@@ -420,80 +565,83 @@ class SolarLab(AromNode):
                        DEC = 500,
                        FS_SPD=3000,
                        STEP_MODE= axis.axis.STEP_MODE_1_128)
-        self.motor_time.Float()
-        #self.motor_time.MaxSpeed(self.conf['time']['speed_solar'])
+        else:
+            # jen stav knihovny, do cipu se nic nezapisuje
+            self.motor_ra.microstepping = axis.axis.STEP_MODE_FULL[1]
+            self.motor_dec.microstepping = axis.axis.STEP_MODE_FULL[1]
+            self.motor_time.microstepping = axis.axis.STEP_MODE_1_128[1]
 
+        self.motor_time.Float()
         self.motor_ra.Float()
         self.motor_dec.Float()
+        #self.motor_time.MaxSpeed(self.conf['time']['speed_solar'])
 
+        self.motor_ra.MaxSpeed(self.conf['ra']['speed_1'])
+        self.motor_ra.SetSwRange(self.ra_range[0], self.ra_range[1])
+        self.motor_dec.MaxSpeed(self.conf['dec']['speed_1'])
+        self.motor_dec.SetSwRange(self.dec_range[0], self.dec_range[1])
 
-        time.sleep(0.2)
-        self.motor_ra.setStepMode(axis.axis.STEP_MODE_FULL)
-        self.motor_dec.setStepMode(axis.axis.STEP_MODE_FULL)
+        if reset:
+            time.sleep(0.2)
+            self.motor_ra.setStepMode(axis.axis.STEP_MODE_FULL)
+            self.motor_dec.setStepMode(axis.axis.STEP_MODE_FULL)
 
         time.sleep(0.2)
         self.motor_ra_status = self.motor_ra.getStatus()
         self.motor_dec_status= self.motor_dec.getStatus()
 
-        time.sleep(0.2)
-        self.motor_ra.setPosition(self.conf['ra']['last_pos'])
-        self.motor_dec.setPosition(self.conf['dec']['last_pos'])
+        if reset:
+            time.sleep(0.2)
+            self.motor_ra.setPosition(self.conf['ra']['last_pos'])
+            self.motor_dec.setPosition(int(self.conf['dec'].get('reg', self.conf['dec']['last_pos'])))
 
 
     def calibration(self):
+        """Kalibrace DEC: prejezd na koncak, vynulovani polohy a navrat do stredu rozsahu.
+        RA motorem se pri kalibraci nehybe a jeho poloha se nemeni."""
 
         self.motor_ra_status = self.motor_ra.getStatus()
         self.motor_dec_status = self.motor_dec.getStatus()
         self.motor_time_status = self.motor_time.getStatus()
 
-        if (not self.motor_ra_status['SW_EVN']) & (not self.motor_dec_status['SW_EVN']):
+        if not self.motor_dec_status['SW_EVN']:
             ##
             ## prejezd na prvni koncak
             ##
             self.motor_dec.Move(self.dec_range[1]*3)
-            self.motor_ra.Move(self.ra_range[1]*3)
 
             # pohyb prvni
-            while self.motor_ra.IsBusy() or self.motor_dec.IsBusy():
+            while self.motor_dec.IsBusy():
                 print("cekam")
                 time.sleep(0.7)
-                self.motor_ra_status = self.motor_ra.getStatus()
-                self.motor_dec_status = self.motor_dec.getStatus()
-                self.motor_time_status = self.motor_time.getStatus()
-
-                self.pub_motor_ra.publish(json.dumps(self.motor_ra_status, ensure_ascii=False))
-                self.pub_motor_dec.publish(json.dumps(self.motor_dec_status, ensure_ascii=False))
-                self.pub_motor_time.publish(json.dumps(self.motor_time_status, ensure_ascii=False))
+                self.calibration_publish()
 
             #self.motor_dec.clearStatus()
-            #self.motor_ra.clearStatus()
 
-            self.motor_ra.ResetPos()
             self.motor_dec.ResetPos()
 
-            print("MIKROKROKOVANI!!")
-            print self.motor_ra.getParam(0x16)
-
             print("prejezd do vychozi polohy")
-            self.motor_ra.GoToDir((self.ra_range[1])/2)
             self.motor_dec.GoToDir((self.dec_range[1])/2)
 
-            while self.motor_ra.IsBusy() or self.motor_dec.IsBusy():
+            while self.motor_dec.IsBusy():
                 time.sleep(0.5)
-                self.motor_ra_status = self.motor_ra.getStatus()
-                self.motor_dec_status = self.motor_dec.getStatus()
-                self.motor_time_status = self.motor_time.getStatus()
-
-                self.pub_motor_ra.publish(json.dumps(self.motor_ra_status, ensure_ascii=False))
-                self.pub_motor_dec.publish(json.dumps(self.motor_dec_status, ensure_ascii=False))
-                self.pub_motor_time.publish(json.dumps(self.motor_time_status, ensure_ascii=False))
+                self.calibration_publish()
             print("jsem uprostred")
-            self.motor_ra.Float()
             self.motor_dec.Float()
+            self.dec_position_set((self.dec_range[1])/2)
             self.save_config()
 
         else:
-            print "nektery z motoru je na dorazu..."
+            print "DEC motor je na dorazu..."
+
+    def calibration_publish(self):
+        self.motor_ra_status = self.motor_ra.getStatus()
+        self.motor_dec_status = self.motor_dec.getStatus()
+        self.motor_time_status = self.motor_time.getStatus()
+
+        self.pub_motor_ra.publish(json.dumps(self.motor_ra_status, ensure_ascii=False))
+        self.pub_motor_dec.publish(json.dumps(self.motor_dec_status, ensure_ascii=False))
+        self.pub_motor_time.publish(json.dumps(self.motor_time_status, ensure_ascii=False))
 
     def save_config(self, update_position = True, read=False):
         if update_position:
@@ -501,6 +649,7 @@ class SolarLab(AromNode):
             self.conf['ra']['pos_update'] = self.motor_ra_status['DATETIME']
             self.conf['dec']['last_pos']= self.motor_dec_status['POSITION']
             self.conf['dec']['pos_update']= self.motor_dec_status['DATETIME']
+            self.conf['dec']['reg'] = self.dec_reg
         self.conf['dome']['sleep'] = self.dome_move_period
         self.conf['dome']['length'] = self.dome_move_time
 
@@ -511,7 +660,7 @@ class SolarLab(AromNode):
         print data.data
         req = str(data.data)
 
-        if req in ['RA_M0', 'RA_M1', 'DEC_M0', 'DEC_M1', 'RA_P0', 'RA_P1', 'DEC_P0', 'DEC_P1', 'tracking_toggle0', 'dome_a0', 'dome_a1', 'dome_b0', 'dome_b1', 'dome_toggle0', 'speed_11', 'speed_21', 'speed_31', 'RA_center1', 'DEC_center1', 'mount_init1', 'mount_center1', 'tracking_solar', 'tracking_night']:
+        if req in ['RA_M0', 'RA_M1', 'DEC_M0', 'DEC_M1', 'RA_P0', 'RA_P1', 'DEC_P0', 'DEC_P1', 'tracking_toggle0', 'dome_a0', 'dome_a1', 'dome_b0', 'dome_b1', 'dome_toggle0', 'speed_11', 'speed_21', 'speed_31', 'RA_center1', 'DEC_center1', 'DEC_gocenter1', 'mount_init1', 'mount_center1', 'tracking_solar', 'tracking_night']:
             self.operation.append(req)
 
         else:
@@ -523,6 +672,7 @@ class SolarLab(AromNode):
         if data.data == 'poweroff':
             print("prikaz pro vypnuti")
             print(data)
+            self.poweroff = True
             self.run = False
 
     def ui_set_std_day(self, data):

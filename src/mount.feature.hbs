@@ -81,42 +81,53 @@
 
 <br>
 <form>
-  <div class="form-group" style="margin-bottom:0.3em;">
-    <label for="" style="margin:0pt;">RA axis</label>
-    <input type="number" class="form-control" id="ra" placeholder="RA offset range" style="padding: 0.1em 0.2em;">
-  </div>
-  <div class="form-group" style="margin-bottom:0.3em;">
-    <label for="" style="margin:0pt;">DEC axis</label>
-    <input type="number" class="form-control" id="dec" placeholder="DEC offset range" style="padding: 0.1em 0.2em;">
-  </div>
-
-
   <label for="" style="margin:0pt;">RA, DEC axis control</label>
-  <div class="form-group" style="margin-bottom:0.3em;">
-      <table style="margin-left: auto; margin-right: auto;">
-        <tr>
-          <td></td>
-          <td><i onmousedown="sendKey('DEC_P1')" onmouseup="sendKey('DEC_P0')" class="fa fa-arrow-circle-o-up fa-3x" aria-hidden="true"></i></td>
-          <td></td>
-          <td><div style="width:20pt;"></div></td>
-          <td><button onmousedown="sendKey('speed_31')" class="btn btn-secondary" type="button" id="btn_spd3">Speed 3</button></td>
-        </tr>
-        <tr>
-          <td><i onmousedown="sendKey('RA_M1')" onmouseup="sendKey('RA_M0')" class="fa fa-arrow-circle-o-left fa-3x" aria-hidden="true"></i></td>
-          <td></td>
-          <td><i onmousedown="sendKey('RA_P1')" onmouseup="sendKey('RA_P0')" class="fa fa-arrow-circle-o-right fa-3x" aria-hidden="true"></i></td>
-          <td></td>
-          <td><button onmousedown="sendKey('speed_21')" class="btn btn-secondary" type="button" id="btn_spd2">Speed 2</button></td>
-        </tr>
-        <tr>
-          <td></td>
-          <td><i onmousedown="sendKey('DEC_M1')" onmouseup="sendKey('DEC_M0')" class="fa fa-arrow-circle-o-down fa-3x" aria-hidden="true"></i></td>
-          <td></td>
-          <td></td>
-          <td><button onmousedown="sendKey('speed_11')" class="btn btn-secondary" type="button" id="btn_spd1">Speed 1</button></td>
-        </tr>
+  <div class="form-group" style="margin-bottom:0.6em;">
+    <div style="display: flex; align-items: flex-start; justify-content: center;">
 
-      </table>
+      <!-- sipky, pod nimi vodorovny ukazatel RA -->
+      <div>
+        <table>
+          <tr>
+            <td></td>
+            <td><i onmousedown="sendKey('DEC_P1')" onmouseup="sendKey('DEC_P0')" class="fa fa-arrow-circle-o-up fa-3x" aria-hidden="true"></i></td>
+            <td></td>
+          </tr>
+          <tr>
+            <td><i onmousedown="sendKey('RA_M1')" onmouseup="sendKey('RA_M0')" class="fa fa-arrow-circle-o-left fa-3x" aria-hidden="true"></i></td>
+            <td style="text-align: center;"><i onmousedown="sendKey('DEC_gocenter1')" class="fa fa-dot-circle-o fa-3x" aria-hidden="true" style="cursor: pointer;" title="Go To Center: osa DEC dojede do středu rozsahu (50 %), tedy tam, kde končí po kalibraci. RA se nehýbe."></i></td>
+            <td><i onmousedown="sendKey('RA_P1')" onmouseup="sendKey('RA_P0')" class="fa fa-arrow-circle-o-right fa-3x" aria-hidden="true"></i></td>
+          </tr>
+          <tr>
+            <td></td>
+            <td><i onmousedown="sendKey('DEC_M1')" onmouseup="sendKey('DEC_M0')" class="fa fa-arrow-circle-o-down fa-3x" aria-hidden="true"></i></td>
+            <td></td>
+          </tr>
+        </table>
+        <!-- RA je nekonecna osa: ukazatel je neaktivni a stoji uprostred -->
+        <div title="RA je nekonečná osa, poloha se nesleduje" style="position: relative; height: 14px; background: #e4e4e4; border: 1px solid #ccc; border-radius: 7px; margin: 14px 6px 4px 6px; opacity: 0.6;">
+          <div style="position: absolute; top: -5px; bottom: -5px; left: 50%; border-left: 1px solid #aaa;"></div>
+          <div style="position: absolute; top: -5px; bottom: -5px; left: 50%; width: 12px; margin-left: -6px; background: #aaa; border: 2px solid white; border-radius: 6px;"></div>
+        </div>
+        <div style="text-align: center; font-size: 85%; color: #999;">RA &ndash; nekonečná osa</div>
+      </div>
+
+      <!-- svisly ukazatel DEC v celem rozsahu osy -->
+      <div style="margin-left: 14px; text-align: center;">
+        <div id="dec_track" title="Poloha DEC v celém rozsahu osy" style="position: relative; width: 14px; height: 132px; background: #e4e4e4; border: 1px solid #bbb; border-radius: 7px; margin: 6px auto 4px auto;">
+          <div style="position: absolute; left: -5px; right: -5px; top: 50%; border-top: 1px solid #999;"></div>
+          <div id="dec_marker" style="position: absolute; left: -5px; right: -5px; top: 50%; height: 12px; margin-top: -6px; background: #aaa; border: 2px solid white; border-radius: 6px; box-shadow: 0 0 2px rgba(0,0,0,0.5);"></div>
+        </div>
+        <div style="font-size: 85%; color: #666;">DEC<br><b id="dec" style="color: #222;">50.0 %</b></div>
+      </div>
+
+      <div style="margin-left: 24px; display: flex; flex-direction: column;">
+        <button onmousedown="sendKey('speed_31')" class="btn btn-secondary" type="button" id="btn_spd3" style="margin-bottom: 4px;">Speed 3</button>
+        <button onmousedown="sendKey('speed_21')" class="btn btn-secondary" type="button" id="btn_spd2" style="margin-bottom: 4px;">Speed 2</button>
+        <button onmousedown="sendKey('speed_11')" class="btn btn-secondary" type="button" id="btn_spd1">Speed 1</button>
+      </div>
+
+    </div>
   </div>
 
     <label for="" style="margin:0pt;">Time axis control</label>
@@ -168,6 +179,26 @@
 
 </form>
 
+</div>
+<div class="col-xs-12 col-sm-12 col-md-12 col-lg-6 col-xl-6">
+<br>
+<div id="sun_box" style="border: 1px solid #ccc; border-radius: 4px; padding: 0.4em 0.6em; margin-bottom: 0.6em;">
+  <div>
+    <b>Slunce</b>
+    <span id="sun_state" style="float: right; color: white; background: #888; border-radius: 3px; padding: 0 0.5em;">neznámý stav</span>
+  </div>
+  <div>Výška (ALT): <b id="sun_alt">--</b>&deg; &nbsp; Azimut (AZ): <b id="sun_az">--</b>&deg;</div>
+  <div>Rektascenze (RA): <b id="sun_ra">--</b> &nbsp; Deklinace (DEC): <b id="sun_dec">--</b></div>
+  <div id="sun_info" style="font-size: 85%; color: #666;"></div>
+  <form class="form-inline" role="form" onsubmit="SendSunMinAlt(); return false;">
+    <label for="sun_min_alt" style="margin:0pt;">Minimální výška Slunce [&deg;]</label>
+    <div class="btn-group" role="group" style="padding: 0.1em 0.2em;">
+      <input class="form-control" type="number" min="-90" max="90" step="0.1" id="sun_min_alt" style="padding: 0.2em 0.3em; width: 6em;">
+      <button class="btn btn-secondary" onclick="SendSunMinAlt()" type="button" style="padding: 0.2em 0.3em;">update</button>
+    </div>
+  </form>
+  <div style="font-size: 85%; color: #666;">Když je Slunce pod touto výškou, vypne se hodinový stroj a automatické otáčení kopule a nejdou znovu zapnout. Hodnota -90 hlídání vypne.</div>
+</div>
 </div>
 </div>
 
@@ -249,8 +280,11 @@ mount_status.subscribe(function(msg) {
     var svg_ra = 50+ (msg.ra-50)*4
     var svg_dec = 50+ (msg.dec-50)*4
 
-    $("#ra").val(msg.ra);
-    $("#dec").val(msg.dec);
+    // DEC: jezdec v celem rozsahu osy (do prvnich dat sedy na 50 %); mimo rozsah zustane na kraji a zcervena
+    var decPos = Math.max(0, Math.min(100, msg.dec));
+    var decOut = msg.dec < -0.5 || msg.dec > 100.5;
+    $("#dec_marker").css({ top: decPos + "%", background: decOut ? "#d9534f" : "#0275d8" });
+    $("#dec").text(msg.dec.toFixed(1) + " %" + (decOut ? " (mimo rozsah)" : ""));
     $("#svg_pointer").attr("transform", "translate("+svg_ra+","+svg_dec+")");
 
     console.log(msg);
@@ -348,6 +382,57 @@ dome_status.subscribe(function(msg){
     $("#period").val(msg.data.split(';')[0]);
     $("#duration").val(msg.data.split(';')[1]);
 });
+
+
+var sun_status = new ROSLIB.Topic({
+    ros : ros,
+    name : '{{FeatureParams['node_name']}}/sun',
+    messageType : 'std_msgs/String'
+});
+
+// uhel/cas v desetinnem tvaru -> "12h 34m 56s" nebo "-12° 34' 56\""
+function sunSexagesimal(val, u1, u2, u3, sign){
+    var s = Math.round(Math.abs(val)*3600);
+    var pad = function(n){ return (n < 10 ? "0" : "") + n; };
+    return (val < 0 ? "-" : sign) + pad(Math.floor(s/3600)) + u1 + " " + pad(Math.floor(s/60)%60) + u2 + " " + pad(s%60) + u3;
+}
+
+sun_status.subscribe(function(msg){
+    var sun = JSON.parse(msg.data);
+    if (sun.ra !== undefined) {
+        $("#sun_ra").text(sunSexagesimal(sun.ra, "h", "m", "s", ""));
+        $("#sun_dec").text(sunSexagesimal(sun.dec, "\u00b0", "'", '"', "+"));
+    }
+    $("#sun_alt").text(sun.alt.toFixed(2));
+    $("#sun_az").text(sun.az.toFixed(2));
+    if (!$("#sun_min_alt").is(":focus")) {
+        $("#sun_min_alt").val(sun.min_alt);
+    }
+    if (sun.below) {
+        $("#sun_state").text("pod limitem – hodinový stroj a kopule blokovány").css("background", "#d9534f");
+    } else {
+        $("#sun_state").text("nad limitem").css("background", "#5cb85c");
+    }
+    if (sun.stop_time > 0) {
+        var d = new Date(sun.stop_time*1000);
+        $("#sun_info").text("Hodinový stroj a kopule vypnuty limitem: " + d.toLocaleString());
+    } else {
+        $("#sun_info").text("");
+    }
+});
+
+var pubSunMinAlt = new ROSLIB.Topic({
+    ros : ros,
+    name : '{{FeatureParams['node_name']}}/sun/setting',
+    messageType : 'std_msgs/String'
+});
+
+function SendSunMinAlt(){
+    var val = $('#sun_min_alt').val();
+    if (val === "" || isNaN(val)) { return; }
+    $('#sun_min_alt').blur();
+    pubSunMinAlt.publish(new ROSLIB.Message({ data: String(val) }));
+}
 
 
 var KeyboardSim = new ROSLIB.Topic({

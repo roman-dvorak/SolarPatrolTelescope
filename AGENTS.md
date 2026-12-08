@@ -23,3 +23,9 @@ Keep code Python 2 compatible — the runtime is ROS Kinetic's rospy. Do not "mo
 - `cad/` – OpenSCAD/STL for the MLAB control-box enclosure; separate from the ROS build.
 - `doc/` – Czech user manual sources (`.odt`, DIA schema, SVG panel art).
 - README is the only user-facing doc; keep I2C address list in sync if hardware mapping changes.
+
+## Restarting the mount node
+- `mount` powers the PC off only after `poweroff` on `/syscmd`; a plain node exit (SIGINT, `rosnode kill`) does not.
+- `patrola.launch` runs `mount` with `respawn="true"`, so roslaunch restarts it after it exits.
+- Start-up calibration runs only on the first start after roscore comes up: the node then sets the ROS param `/mount/calibrated` and later starts skip it (axis positions come from `config/mount.json`). `mount --no-calibration` skips it too.
+- `src/scripts/restart_mount.sh` restarts the node without calibration; `--calibrate` deletes the param first so the calibration runs.

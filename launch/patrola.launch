@@ -6,7 +6,8 @@
   <node name="telescope_1" pkg="solar_patrol_telescope" type="telescope_ctrl"/>
   <node name="telescope_2" pkg="solar_patrol_telescope" type="telescope_ctrl"/>
   <!--<node name="telescope_3" pkg="solar_patrol_telescope" type="telescope_ctrl"/>-->
-  <node name="mount" pkg="solar_patrol_telescope" type="mount"/>
+  <!-- respawn: po ukonceni/padu se uzel spusti znovu (bez kalibrace, viz ~calibrated v src/mount) -->
+  <node name="mount" pkg="solar_patrol_telescope" type="mount" respawn="true" respawn_delay="5"/>
   <!--<node name="telescope_caps" pkg="solar_patrol_telescope" type="telescope_caps"/>-->
   <node name="patrola_caps" pkg="solar_patrol_telescope" type="telescope_caps"/>
 </launch>
